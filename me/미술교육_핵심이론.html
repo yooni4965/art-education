@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>미술교육대학원 핵심 이론 정리</title>
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --surface: #1a1a1a;
+            --surface2: #222;
+            --surface3: #2a2a2a;
+            --border: #333;
+            --text: #e0e0e0;
+            --text-muted: #999;
+            --accent: #7c6aef;
+            --accent-light: #9d8ff2;
+            --accent-bg: rgba(124, 106, 239, 0.08);
+            --blue: #5b9bf5;
+            --blue-bg: rgba(91, 155, 245, 0.08);
+            --green: #4ecb8d;
+            --green-bg: rgba(78, 203, 141, 0.08);
+            --orange: #e8965a;
+            --orange-bg: rgba(232, 150, 90, 0.08);
+            --pink: #e06c9a;
+            --pink-bg: rgba(224, 108, 154, 0.08);
+            --cyan: #4ecbcb;
+            --cyan-bg: rgba(78, 203, 203, 0.08);
+            --red: #e05c5c;
+            --yellow: #e0c95c;
+            --yellow-bg: rgba(224, 201, 92, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* Sidebar TOC */
+        .sidebar {
+            position: fixed;
+            left: 0; top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            z-index: 100;
+            padding: 24px 0;
+            transition: transform 0.3s;
+        }
+        .sidebar-title {
+            padding: 0 20px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-light);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .sidebar a {
+            display: block;
+            padding: 8px 20px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            color: var(--text);
+            background: var(--accent-bg);
+            border-left-color: var(--accent);
+        }
+        .sidebar a.sub {
+            padding-left: 36px;
+            font-size: 12px;
+        }
+
+        /* Mobile toggle */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px; left: 20px;
+            z-index: 200;
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(124,106,239,0.4);
+        }
+
+        /* Main content */
+        .main {
+            margin-left: 280px;
+            max-width: 920px;
+            padding: 40px 48px 100px;
+        }
+
+        /* Hero */
+        .hero {
+            text-align: center;
+            padding: 60px 0 40px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 48px;
+        }
+        .hero h1 {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-light), var(--blue), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+        .hero p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 56px;
+            scroll-margin-top: 24px;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+        .section-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .section-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 20px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+        .card-header:hover {
+            background: var(--surface2);
+        }
+        .card-header .icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .card-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+        }
+        .card-header .subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .card-header .chevron {
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: transform 0.3s;
+        }
+        .card.open .chevron {
+            transform: rotate(180deg);
+        }
+        .card-body {
+            display: none;
+            padding: 0 20px 20px;
+        }
+        .card.open .card-body {
+            display: block;
+        }
+
+        /* Tag / Badge */
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .tag-accent { background: var(--accent-bg); color: var(--accent-light); }
+        .tag-blue { background: var(--blue-bg); color: var(--blue); }
+        .tag-green { background: var(--green-bg); color: var(--green); }
+        .tag-orange { background: var(--orange-bg); color: var(--orange); }
+        .tag-pink { background: var(--pink-bg); color: var(--pink); }
+        .tag-cyan { background: var(--cyan-bg); color: var(--cyan); }
+
+        /* Info blocks */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 6px 12px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .info-grid .label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Quote */
+        .quote {
+            border-left: 3px solid var(--accent);
+            padding: 12px 16px;
+            margin: 16px 0;
+            background: var(--accent-bg);
+            border-radius: 0 8px 8px 0;
+            font-style: italic;
+            font-size: 14px;
+            color: var(--accent-light);
+        }
+
+        /* Lists */
+        .content-list {
+            padding-left: 20px;
+            margin: 12px 0;
+        }
+        .content-list li {
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .content-list li strong {
+            color: var(--text);
+        }
+
+        /* Tables */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 16px 0;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        thead th {
+            background: var(--surface3);
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        tbody td {
+            padding: 10px 14px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+        tbody tr:hover td {
+            background: var(--surface2);
+            color: var(--text);
+        }
+        tbody td strong {
+            color: var(--text);
+        }
+
+        /* Diagram / Code box */
+        .diagram {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 16px 0;
+            font-family: 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            overflow-x: auto;
+            color: var(--text-muted);
+            white-space: pre;
+        }
+        .diagram .hl { color: var(--accent-light); font-weight: 600; }
+        .diagram .hl2 { color: var(--blue); font-weight: 600; }
+        .diagram .hl3 { color: var(--green); font-weight: 600; }
+
+        /* Sub-headings inside cards */
+        .card-body h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 20px 0 8px;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-body h4::before {
+            content: '';
+            display: inline-block;
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        /* Comparison boxes */
+        .compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .compare-box {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .compare-box h5 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--accent-light);
+        }
+        .compare-box p, .compare-box li {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Step flow */
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0;
+            align-items: center;
+        }
+        .step {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .step-arrow {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        /* Priority list */
+        .priority {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .priority-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .priority-text {
+            font-size: 14px;
+        }
+        .priority-text .sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Summary box */
+        .summary-box {
+            background: linear-gradient(135deg, rgba(124,106,239,0.06), rgba(91,155,245,0.06));
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        .summary-box h4 {
+            margin-bottom: 16px;
+            color: var(--accent-light);
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .summary-item {
+            display: flex;
+            gap: 8px;
+            font-size: 13px;
+            padding: 6px 0;
+        }
+        .summary-item .name {
+            font-weight: 600;
+            color: var(--text);
+            min-width: 70px;
+        }
+        .summary-item .desc {
+            color: var(--text-muted);
+        }
+
+        /* UX badge */
+        .ux-connect {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--cyan-bg);
+            border: 1px solid rgba(78, 203, 203, 0.2);
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-size: 13px;
+            color: var(--cyan);
+        }
+
+        /* Scroll to top */
+        .scroll-top {
+            position: fixed;
+            bottom: 20px; right: 20px;
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-size: 18px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: all 0.2s;
+        }
+        .scroll-top:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-toggle { display: flex; align-items: center; justify-content: center; }
+            .main { margin-left: 0; padding: 24px 20px 100px; }
+            .compare { grid-template-columns: 1fr; }
+            .summary-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-title">목차</div>
+    <a href="#sec1">1. 철학자 & 핵심 이론</a>
+    <a href="#sec1-lowenfeld" class="sub">로웬펠드</a>
+    <a href="#sec1-dewey" class="sub">듀이</a>
+    <a href="#sec1-read" class="sub">리드</a>
+    <a href="#sec1-eisner" class="sub">아이스너</a>
+    <a href="#sec1-gardner" class="sub">가드너</a>
+    <a href="#sec1-vygotsky" class="sub">비고츠키</a>
+    <a href="#sec1-piaget" class="sub">피아제</a>
+    <a href="#sec1-arnheim" class="sub">아른하임</a>
+    <a href="#sec1-chapman" class="sub">채프먼</a>
+    <a href="#sec1-langer" class="sub">랭거</a>
+    <a href="#sec2">2. 아동 미술 발달 단계</a>
+    <a href="#sec3">3. 미술교육 접근법</a>
+    <a href="#sec4">4. 미술 비평 이론</a>
+    <a href="#sec5">5. 미적 발달 이론</a>
+    <a href="#sec6">6. 교수·학습 방법</a>
+    <a href="#sec7">7. 미술교육 평가</a>
+    <a href="#sec8">8. 현대 트렌드</a>
+    <a href="#sec9">9. 교육과정 변천사</a>
+    <a href="#sec10">10. 2022 개정 교육과정</a>
+    <a href="#sec11">11. UX·UI 연계</a>
+    <a href="#sec12">12. 면접 예상 질문</a>
+    <a href="#summary">필수 암기 요약</a>
+</nav>
+
+<button class="sidebar-toggle" id="sidebarToggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+<!-- Main -->
+<div class="main">
+    <!-- Hero -->
+    <div class="hero">
+        <h1>미술교육대학원 핵심 이론 정리</h1>
+        <p>이화여대 교육대학원 미술교육 전공 입시 대비 · UX/UI 전공자 관점 연계</p>
+        <p style="margin-top:8px; font-size:12px; color:#666;">2026년 3월 업데이트</p>
+    </div>
+
+    <!-- ===================== 1. 철학자 ===================== -->
+    <div class="section" id="sec1">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--accent);">1</div>
+            <h2>미술교육 철학자 & 핵심 이론</h2>
+        </div>
+
+        <!-- 로웬펠드 -->
+        <div class="card open" id="sec1-lowenfeld">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>빅터 로웬펠드 <span class="subtitle">Viktor Lowenfeld · 1903~1960</span></h3>
+                <span class="tag tag-accent">핵심 인물</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">출신</span><span>오스트리아 → 미국 펜실베이니아 주립대 교수</span>
+                    <span class="label">대표 저서</span><span><strong>《Creative and Mental Growth》(1947)</strong> — 미술교육의 바이블</span>
+                    <span class="label">핵심 사상</span><span>미술 활동은 아동의 <strong>창의성, 정서, 지적 성장</strong>을 통합적으로 발달시킨다</span>
+                </div>
+                <h4>핵심 주장</h4>
+                <ul class="content-list">
+                    <li>미술교육의 목적은 <strong>완성된 작품</strong>이 아니라 <strong>창작 과정</strong>에 있다</li>
+                    <li>교사는 아동의 자유로운 자기표현을 <strong>방해하지 않는 것</strong>이 중요</li>
+                    <li>아동은 발달 단계에 따라 자연스럽게 미술 능력이 성장함</li>
+                    <li>잘못된 교육적 개입(사실적 묘사 강요, 모방 강요)은 창의성을 저해함</li>
+                </ul>
+                <div class="quote">"아이에게 '잘 그려야 한다'고 가르치는 순간, 창의성은 죽는다"</div>
+                <h4>교육적 시사점</h4>
+                <ul class="content-list">
+                    <li>결과보다 <strong>과정 중심 평가</strong> 강조</li>
+                    <li>아동의 자발적 표현 존중</li>
+                    <li>발달 단계에 맞는 지도 방법 적용 필요</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 듀이 -->
+        <div class="card" id="sec1-dewey">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>존 듀이 <span class="subtitle">John Dewey · 1859~1952</span></h3>
+                <span class="tag tag-blue">경험 중심</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">역할</span><span>미국 철학자·교육학자, 진보주의 교육의 아버지</span>
+                    <span class="label">대표 저서</span><span><strong>《Art as Experience》(1934)</strong></span>
+                    <span class="label">핵심 사상</span><span>예술은 일상적 경험의 <strong>절정(consummation)</strong>이다</span>
+                </div>
+                <h4>핵심 주장</h4>
+                <ul class="content-list">
+                    <li>예술과 일상 경험은 분리된 것이 아님 → 미술관 속 예술이 아닌 <strong>삶 속의 예술</strong></li>
+                    <li>교육은 아동의 <strong>경험</strong>에서 출발해야 한다 (경험 중심 교육)</li>
+                    <li>미술 활동은 사고와 감각, 행동을 통합하는 <strong>전인적 경험</strong></li>
+                    <li>"Learning by Doing" — 직접 해봄으로써 배움</li>
+                </ul>
+                <h4>교육적 시사점</h4>
+                <ul class="content-list">
+                    <li>미술 수업에서 <strong>실생활과 연계된 주제</strong> 활용</li>
+                    <li>학생이 직접 체험하고 반성(reflection)하는 수업 설계</li>
+                    <li>미술을 다른 교과와 통합하는 융합교육의 철학적 토대</li>
+                </ul>
+                <div class="ux-connect">🔗 UX 연계 — 듀이의 "경험" 개념 = UX의 "사용자 경험" 개념. 둘 다 과정에서의 의미 형성을 강조</div>
+            </div>
+        </div>
+
+        <!-- 리드 -->
+        <div class="card" id="sec1-read">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>허버트 리드 <span class="subtitle">Herbert Read · 1893~1968</span></h3>
+                <span class="tag tag-green">전인교육</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">역할</span><span>영국 미술비평가·교육학자</span>
+                    <span class="label">대표 저서</span><span><strong>《Education Through Art》(1943)</strong></span>
+                    <span class="label">핵심 사상</span><span>예술은 교육의 <strong>수단</strong>이자 <strong>목적</strong></span>
+                </div>
+                <h4>핵심 주장</h4>
+                <ul class="content-list">
+                    <li>미술교육의 목표는 <strong>전인적 인간(whole person)</strong> 형성</li>
+                    <li>플라톤의 "예술을 통한 교육" 사상 계승</li>
+                    <li>예술은 특별한 재능이 아닌 <strong>모든 인간의 타고난 능력</strong></li>
+                </ul>
+                <h4>8가지 감수성 유형</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>유형</th><th>특징</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>사실형</strong></td><td>보이는 것을 그대로 묘사</td></tr>
+                            <tr><td><strong>묘사형</strong></td><td>관찰한 것을 정확히 기록</td></tr>
+                            <tr><td><strong>상징형</strong></td><td>감정을 상징으로 표현</td></tr>
+                            <tr><td><strong>감정형</strong></td><td>감정 상태를 직접 표현</td></tr>
+                            <tr><td><strong>구조형</strong></td><td>추상적·구조적 형태 선호</td></tr>
+                            <tr><td><strong>장식형</strong></td><td>장식적·리듬적 패턴 선호</td></tr>
+                            <tr><td><strong>상상형</strong></td><td>환상과 공상을 표현</td></tr>
+                            <tr><td><strong>유기형</strong></td><td>자연 형태·생명감 표현</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 아이스너 -->
+        <div class="card" id="sec1-eisner">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>엘리엇 아이스너 <span class="subtitle">Elliot Eisner · 1933~2014</span></h3>
+                <span class="tag tag-orange">DBAE</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">역할</span><span>미국 스탠퍼드대 교수, 현대 미술교육학 핵심 인물</span>
+                    <span class="label">대표 저서</span><span><strong>《The Arts and the Creation of Mind》(2002)</strong></span>
+                    <span class="label">핵심 사상</span><span>미술은 독자적인 <strong>인지적 능력</strong>을 기르는 교과</span>
+                </div>
+                <h4>핵심 주장</h4>
+                <ul class="content-list">
+                    <li>미술교육은 정서 발달뿐만 아니라 <strong>지적 발달</strong>에도 기여</li>
+                    <li>예술적 사고는 과학적 사고와 동등하게 중요</li>
+                    <li>미술교육은 <strong>교과 중심</strong>으로 체계화되어야 함 → DBAE</li>
+                </ul>
+                <h4>교육과정 이론 기여</h4>
+                <ul class="content-list">
+                    <li><strong>영 교육과정 (Null Curriculum)</strong>: 학교에서 가르치지 않는 것도 하나의 교육과정</li>
+                    <li><strong>표현적 결과 (Expressive Outcomes)</strong>: 창작 과정에서 자연스럽게 나타나는 결과의 가치</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 가드너 -->
+        <div class="card" id="sec1-gardner">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>하워드 가드너 <span class="subtitle">Howard Gardner · 1943~</span></h3>
+                <span class="tag tag-pink">다중지능</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">역할</span><span>미국 하버드대 교수, 발달심리학자</span>
+                    <span class="label">대표 저서</span><span><strong>《Frames of Mind》(1983)</strong></span>
+                    <span class="label">핵심 사상</span><span><strong>다중지능이론 (Multiple Intelligences Theory)</strong></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>지능 유형</th><th>설명</th><th>미술교육 관련성</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>언어지능</strong></td><td>읽기·쓰기·말하기</td><td>미술 작품 설명, 비평</td></tr>
+                            <tr><td><strong>논리-수학지능</strong></td><td>논리적 추론, 수학</td><td>비례, 원근법</td></tr>
+                            <tr><td><strong>시각-공간지능</strong></td><td>이미지·공간 인식</td><td>미술교육의 핵심</td></tr>
+                            <tr><td><strong>신체-운동지능</strong></td><td>몸 움직임, 손재주</td><td>조소, 판화 제작</td></tr>
+                            <tr><td><strong>음악지능</strong></td><td>리듬·음정 감각</td><td>음악과 시각예술 융합</td></tr>
+                            <tr><td><strong>대인관계지능</strong></td><td>타인 이해·소통</td><td>협동 미술 활동</td></tr>
+                            <tr><td><strong>자기이해지능</strong></td><td>자기 감정·성찰</td><td>자화상, 자기표현</td></tr>
+                            <tr><td><strong>자연탐구지능</strong></td><td>자연 패턴 인식</td><td>자연물 관찰 드로잉</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 비고츠키 -->
+        <div class="card" id="sec1-vygotsky">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>레프 비고츠키 <span class="subtitle">Lev Vygotsky · 1896~1934</span></h3>
+                <span class="tag tag-cyan">ZPD / 스캐폴딩</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">역할</span><span>소련 심리학자, 사회문화이론의 창시자</span>
+                    <span class="label">대표 저서</span><span><strong>《사고와 언어》(1934)</strong></span>
+                    <span class="label">핵심 사상</span><span>학습은 <strong>사회적 상호작용</strong>을 통해 발생</span>
+                </div>
+                <div class="diagram"><span class="hl">근접발달영역 (ZPD)</span>
+혼자 할 수 있는 수준 ←── <span class="hl2">[ZPD]</span> ──→ 도움받아 할 수 있는 수준
+                              ↑
+                     교사의 역할이 가장 중요한 영역
+
+<span class="hl">스캐폴딩 (Scaffolding)</span>
+학습자가 ZPD 내에서 과제를 수행할 수 있도록
+교사가 제공하는 <span class="hl3">임시적 지원</span> → 능력 향상 시 점차 줄여나감</div>
+
+                <h4>로웬펠드 vs 비고츠키: 교사 역할 비교</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>구분</th><th>로웬펠드</th><th>비고츠키</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>교사 역할</strong></td><td>방해하지 않는 지원자</td><td>적극적 개입 촉진자</td></tr>
+                            <tr><td><strong>교육 개입</strong></td><td>최소한의 개입</td><td>ZPD 내 적극적 스캐폴딩</td></tr>
+                            <tr><td><strong>발달 관점</strong></td><td>자연적 성숙</td><td>사회적 상호작용 통한 발달</td></tr>
+                            <tr><td><strong>핵심 가치</strong></td><td>자유로운 자기표현</td><td>사회적 학습과 협력</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 피아제 -->
+        <div class="card" id="sec1-piaget">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>장 피아제 <span class="subtitle">Jean Piaget · 1896~1980</span></h3>
+                <span class="tag tag-green">인지 발달</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>단계</th><th>연령</th><th>특징</th><th>미술 표현</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>감각운동기</strong></td><td>0~2세</td><td>감각과 운동으로 세계 인식</td><td>낙서, 재료 탐색</td></tr>
+                            <tr><td><strong>전조작기</strong></td><td>2~7세</td><td>상징적 사고 시작, 자기중심적</td><td>도식적 표현, 직관적 그림</td></tr>
+                            <tr><td><strong>구체적 조작기</strong></td><td>7~11세</td><td>논리적 사고, 보존 개념 형성</td><td>사실적 표현 추구 시작</td></tr>
+                            <tr><td><strong>형식적 조작기</strong></td><td>11세~</td><td>추상적·가설적 사고 가능</td><td>추상화, 원근법 이해</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 아른하임 -->
+        <div class="card" id="sec1-arnheim">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>루돌프 아른하임 <span class="subtitle">Rudolf Arnheim · 1904~2007</span></h3>
+                <span class="tag tag-cyan">시지각 이론</span>
+                <span class="tag tag-pink">NEW</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">역할</span><span>독일 출신 미국 심리학자·미학자</span>
+                    <span class="label">대표 저서</span><span><strong>《Art and Visual Perception》(1954)</strong></span>
+                    <span class="label">핵심 사상</span><span>"보는 것은 곧 사고하는 것이다" — <strong>시지각은 인지적 활동</strong></span>
+                </div>
+                <h4>게슈탈트 시지각 원리</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>원리</th><th>설명</th><th>미술교육 적용</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>근접성</strong></td><td>가까운 것끼리 묶어서 지각</td><td>화면 구성, 그룹핑</td></tr>
+                            <tr><td><strong>유사성</strong></td><td>비슷한 형태·색을 같은 집단으로 인식</td><td>시각적 통일감</td></tr>
+                            <tr><td><strong>연속성</strong></td><td>연속된 방향으로 이어지는 것을 하나로 봄</td><td>시선 유도, 동세 표현</td></tr>
+                            <tr><td><strong>폐합성</strong></td><td>불완전한 형태도 완결된 것으로 인식</td><td>생략과 암시의 미학</td></tr>
+                            <tr><td><strong>전경-배경</strong></td><td>주요 형태와 배경을 구분하여 인식</td><td>주제와 배경의 관계</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h4>핵심 주장</h4>
+                <ul class="content-list">
+                    <li>미술 작품의 형태는 <strong>역동적 힘의 표현</strong></li>
+                    <li>아동의 미술 표현은 자신의 <strong>지각 구조를 반영한 합리적 표현</strong></li>
+                    <li>추상화는 세부를 생략한 것이 아니라 <strong>본질적 구조를 파악한 결과</strong></li>
+                </ul>
+                <div class="ux-connect">🔗 UX 연계 — 게슈탈트 원리 = UI 디자인의 핵심 원리. 근접성(그룹핑), 유사성(디자인 시스템), 전경-배경(정보 위계)</div>
+            </div>
+        </div>
+
+        <!-- 채프먼 -->
+        <div class="card" id="sec1-chapman">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>로라 채프먼 <span class="subtitle">Laura Chapman · 1935~</span></h3>
+                <span class="tag tag-orange">학습 3단계</span>
+                <span class="tag tag-pink">NEW</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">대표 저서</span><span><strong>《Approaches to Art in Education》(1978)</strong></span>
+                    <span class="label">핵심 사상</span><span>미술 학습은 체계적인 <strong>3단계 과정</strong>을 통해 이루어진다</span>
+                </div>
+                <div class="steps">
+                    <div class="step">1. 지각·인식<br><small style="color:var(--text-muted)">Perceiving</small></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step">2. 표현·제작<br><small style="color:var(--text-muted)">Creating</small></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step">3. 반응·반성<br><small style="color:var(--text-muted)">Responding</small></div>
+                </div>
+                <h4>DBAE와의 비교</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>구분</th><th>채프먼</th><th>DBAE (아이스너)</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>구조</strong></td><td>3단계 학습 과정</td><td>4개 학문 영역</td></tr>
+                            <tr><td><strong>강조점</strong></td><td>학습 과정과 순환</td><td>학문적 체계</td></tr>
+                            <tr><td><strong>유연성</strong></td><td>현장 적용이 용이</td><td>구조적이나 경직될 수 있음</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 랭거 -->
+        <div class="card" id="sec1-langer">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔷</span>
+                <h3>수잔 랭거 <span class="subtitle">Susanne Langer · 1895~1985</span></h3>
+                <span class="tag tag-accent">예술 상징론</span>
+                <span class="tag tag-pink">NEW</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">대표 저서</span><span><strong>《Feeling and Form》(1953)</strong></span>
+                    <span class="label">핵심 사상</span><span>예술은 인간 감정의 <strong>상징적 형식(symbolic form)</strong></span>
+                </div>
+                <h4>핵심 주장</h4>
+                <ul class="content-list">
+                    <li>예술은 감정을 직접 표출하는 것이 아닌 감정의 <strong>형식적 유사물</strong>을 만드는 것</li>
+                    <li>언어 = 논리적 사고의 상징, 예술 = <strong>감정의 상징</strong></li>
+                    <li>미술교육은 감정을 <strong>질서 있게 표현하는 능력</strong>을 기르는 과정</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 2. 아동 발달 단계 ===================== -->
+    <div class="section" id="sec2">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--blue);">2</div>
+            <h2>아동 미술 발달 단계 (로웬펠드)</h2>
+        </div>
+
+        <div class="steps" style="margin-bottom:24px; justify-content:center;">
+            <div class="step" style="border-color:var(--pink);">난화기<br><small style="color:var(--text-muted)">2~4세</small></div>
+            <span class="step-arrow">→</span>
+            <div class="step" style="border-color:var(--orange);">전도식기<br><small style="color:var(--text-muted)">4~7세</small></div>
+            <span class="step-arrow">→</span>
+            <div class="step" style="border-color:var(--yellow);">도식기<br><small style="color:var(--text-muted)">7~9세</small></div>
+            <span class="step-arrow">→</span>
+            <div class="step" style="border-color:var(--green);">또래집단기<br><small style="color:var(--text-muted)">9~11세</small></div>
+            <span class="step-arrow">→</span>
+            <div class="step" style="border-color:var(--blue);">의사실기<br><small style="color:var(--text-muted)">11~13세</small></div>
+            <span class="step-arrow">→</span>
+            <div class="step" style="border-color:var(--accent);">결정기<br><small style="color:var(--text-muted)">13~17세</small></div>
+        </div>
+
+        <!-- 난화기 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🎨</span>
+                <h3>1단계: 난화기 <span class="subtitle">Scribbling Stage · 2~4세</span></h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <ul class="content-list">
+                    <li>무의식적인 선 긋기, 근육 운동 자체가 목적</li>
+                    <li><strong>무질서한 난화</strong> → <strong>조절된 난화</strong> → <strong>명칭 난화</strong></li>
+                </ul>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>단계</th><th>특징</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>무질서한 난화</strong></td><td>팔 전체로 크게 움직임, 우연적 표현</td></tr>
+                            <tr><td><strong>조절된 난화</strong></td><td>손의 움직임을 시각으로 조절하기 시작</td></tr>
+                            <tr><td><strong>명칭 난화</strong></td><td>그린 것에 이름 붙이기 → 의도적 표현의 시작</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="quote">교육적 시사점: 절대 사실적으로 그리도록 요구하지 않기. 결과가 아닌 과정에 반응하기.</div>
+            </div>
+        </div>
+
+        <!-- 전도식기 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🎨</span>
+                <h3>2단계: 전도식기 <span class="subtitle">Pre-Schematic Stage · 4~7세</span></h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <ul class="content-list">
+                    <li>의도적인 형태 표현 시작</li>
+                    <li><strong>두족류 인간 (올챙이 그림)</strong>: 머리에 팔다리가 바로 붙음</li>
+                    <li><strong>중요한 것을 크게</strong> 그림 (감정적 크기 관계)</li>
+                </ul>
+                <h4>공간 표현의 특징</h4>
+                <ul class="content-list">
+                    <li><strong>X-ray 그림</strong>: 집 안과 밖을 동시에 표현</li>
+                    <li><strong>시간 전개식 표현</strong>: 한 화면에 다른 시간대의 사건</li>
+                    <li><strong>조감도식 표현</strong>: 위에서 내려다본 시점과 정면 시점 혼용</li>
+                </ul>
+                <div class="quote">교육적 시사점: 틀린 표현이 없음 — 아이의 논리를 존중. 색 선택을 자유롭게.</div>
+            </div>
+        </div>
+
+        <!-- 도식기 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🎨</span>
+                <h3>3단계: 도식기 <span class="subtitle">Schematic Stage · 7~9세</span></h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <ul class="content-list">
+                    <li><strong>반복적인 도식(schema)</strong> 형성: 자신만의 그리는 방식 고정</li>
+                    <li><strong>기저선</strong> 등장: 땅과 하늘을 명확히 구분</li>
+                    <li>색과 사물 간의 관계 인식 시작</li>
+                    <li><strong>펼치기(Fold-over)</strong>: 길 중심으로 양쪽에 반대 방향으로 그림</li>
+                </ul>
+                <div class="quote">도식(Schema): 아동이 자신의 개념을 표현하기 위해 반복적으로 사용하는 상징적 형태</div>
+            </div>
+        </div>
+
+        <!-- 또래집단기 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🎨</span>
+                <h3>4단계: 또래집단기 <span class="subtitle">Gang Age · 9~11세</span></h3>
+                <span class="tag tag-orange">위기 시기</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <ul class="content-list">
+                    <li><strong>또래 집단의 영향</strong> 증가, 집단 소속감 중요</li>
+                    <li><strong>자기 그림에 대한 비판적 시각</strong> → "못 그린다"는 좌절감 시작</li>
+                    <li>기저선 → <strong>지평선</strong>으로 발전</li>
+                </ul>
+                <h4>위기: 창의성 저하 가능성</h4>
+                <ul class="content-list">
+                    <li>사실적으로 못 그리는 것에 대한 좌절 / 모방과 베끼기 시작 / 흥미 상실 위험</li>
+                </ul>
+                <div class="quote">교육적 시사점: 사실적 묘사 기술을 점진적 도입. 비교·경쟁보다 개인의 발전 강조.</div>
+            </div>
+        </div>
+
+        <!-- 의사실기 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🎨</span>
+                <h3>5단계: 의사실기 <span class="subtitle">Pseudo-Realistic · 11~13세</span></h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="compare">
+                    <div class="compare-box">
+                        <h5>시각형 (Visual Type)</h5>
+                        <ul class="content-list" style="margin:0;">
+                            <li>눈에 보이는 것 그대로 표현</li>
+                            <li>사실적 묘사, 명암·원근 관심</li>
+                            <li>객관적, 고유색 사용</li>
+                        </ul>
+                    </div>
+                    <div class="compare-box">
+                        <h5>촉각형 (Haptic Type)</h5>
+                        <ul class="content-list" style="margin:0;">
+                            <li>내면의 감정과 경험을 주관적으로 표현</li>
+                            <li>감정 표현, 과장·왜곡</li>
+                            <li>주관적, 감정적 색채</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="quote">두 유형 모두 동등하게 가치 있음을 강조</div>
+            </div>
+        </div>
+
+        <!-- 결정기 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🎨</span>
+                <h3>6단계: 결정기 <span class="subtitle">Period of Decision · 13~17세</span></h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <ul class="content-list">
+                    <li>미술에 대한 <strong>자의식</strong> 강화</li>
+                    <li>미술을 계속할지 포기할지 <strong>결정</strong>하는 시기</li>
+                    <li>다양한 매체·표현 방법 경험 + 미술의 사회적 기능 연계</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 3. 접근법 ===================== -->
+    <div class="section" id="sec3">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--green);">3</div>
+            <h2>미술교육 접근법</h2>
+        </div>
+
+        <!-- DBAE -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>DBAE <span class="subtitle">Discipline-Based Art Education</span></h3>
+                <span class="tag tag-accent">핵심</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">개발자</span><span>아이스너 (1980년대, 게티 미술교육연구소)</span>
+                    <span class="label">목적</span><span>미술교육을 체계적 학문으로 정립</span>
+                </div>
+                <h4>4개 영역</h4>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0;">
+                    <div style="background:var(--accent-bg); padding:12px 16px; border-radius:8px; border-left:3px solid var(--accent);">
+                        <strong>미술 제작</strong><br><small style="color:var(--text-muted)">Studio Art — 아이디어를 시각적으로 표현</small>
+                    </div>
+                    <div style="background:var(--blue-bg); padding:12px 16px; border-radius:8px; border-left:3px solid var(--blue);">
+                        <strong>미술사</strong><br><small style="color:var(--text-muted)">Art History — 역사적 맥락과 변천 과정</small>
+                    </div>
+                    <div style="background:var(--green-bg); padding:12px 16px; border-radius:8px; border-left:3px solid var(--green);">
+                        <strong>미술 비평</strong><br><small style="color:var(--text-muted)">Art Criticism — 분석·해석·평가 능력</small>
+                    </div>
+                    <div style="background:var(--orange-bg); padding:12px 16px; border-radius:8px; border-left:3px solid var(--orange);">
+                        <strong>미학</strong><br><small style="color:var(--text-muted)">Aesthetics — 예술의 본질과 가치 탐구</small>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>장점</th><th>비판</th></tr></thead>
+                        <tbody>
+                            <tr><td>미술교육의 학문적 체계화</td><td>서구 중심적 미술관</td></tr>
+                            <tr><td>감상·비평 능력 강화</td><td>창의적 자기표현 약화 우려</td></tr>
+                            <tr><td>인지적 능력 개발</td><td>현장 적용의 어려움</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- VCAE -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>VCAE — 시각문화 미술교육 <span class="subtitle">Visual Culture Art Education</span></h3>
+                <span class="tag tag-pink">NEW</span>
+                <span class="tag tag-accent">핵심</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">등장 배경</span><span>1990년대 이후 포스트모더니즘의 영향</span>
+                    <span class="label">주요 학자</span><span>케리 프리드만 (Kerry Freedman), 폴 던컴 (Paul Duncum)</span>
+                    <span class="label">핵심</span><span>미술교육 대상을 순수 미술에서 <strong>시각문화 전체</strong>로 확장</span>
+                </div>
+                <h4>DBAE → VCAE: 패러다임 전환</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>구분</th><th>DBAE (모더니즘)</th><th>VCAE (포스트모더니즘)</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>교육 대상</strong></td><td>순수 미술 작품</td><td>모든 시각문화 (광고, SNS, 게임 등)</td></tr>
+                            <tr><td><strong>미적 기준</strong></td><td>보편적 미적 가치</td><td>맥락 의존적·다원적</td></tr>
+                            <tr><td><strong>감상 방법</strong></td><td>형식 분석 중심</td><td>사회·문화적 비판</td></tr>
+                            <tr><td><strong>학생 역할</strong></td><td>학문적 지식 습득자</td><td>비판적 시각문화 해석자</td></tr>
+                            <tr><td><strong>문화 관점</strong></td><td>서구 정전(canon) 중심</td><td>다문화·탈식민주의</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="ux-connect">🔗 UX 연계 — 인터페이스, 앱 UI, 웹사이트도 시각문화의 일부. VCAE 관점으로 디지털 시각 환경 비판적 분석 가능</div>
+            </div>
+        </div>
+
+        <!-- 구성주의 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>구성주의 미술교육</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <span class="label">철학 기반</span><span>피아제, 비고츠키</span>
+                    <span class="label">핵심</span><span>학습자가 스스로 의미를 <strong>구성(construct)</strong>하는 과정</span>
+                    <span class="label">교사 역할</span><span>지식 전달자 → <strong>학습 촉진자</strong></span>
+                </div>
+                <h4>수업 원칙</h4>
+                <ul class="content-list">
+                    <li>학생의 <strong>사전 지식과 경험</strong> 연결</li>
+                    <li><strong>탐구·발견</strong> 중심의 학습 활동</li>
+                    <li>협동 학습과 <strong>사회적 상호작용</strong></li>
+                    <li>실제 맥락에서의 <strong>문제 해결</strong></li>
+                    <li>반성적 사고(reflection) 강조</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 다문화 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>다문화 미술교육 <span class="subtitle">Multicultural Art Education</span></h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <h4>Banks의 다문화 교육 4단계 적용</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>수준</th><th>접근 방식</th><th>미술교육 예시</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>1단계</strong></td><td>기여적 접근</td><td>세계 각국의 전통 공예 체험</td></tr>
+                            <tr><td><strong>2단계</strong></td><td>부가적 접근</td><td>서양미술사에 동양미술 추가</td></tr>
+                            <tr><td><strong>3단계</strong></td><td>변혁적 접근</td><td>다양한 문화의 미적 기준으로 감상</td></tr>
+                            <tr><td><strong>4단계</strong></td><td>사회적 행동 접근</td><td>문화적 편견에 대항하는 미술 프로젝트</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 디자인씽킹 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>디자인 씽킹 <span class="subtitle">Design Thinking</span></h3>
+                <span class="tag tag-cyan">UX 직결</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="steps">
+                    <div class="step">공감<br><small style="color:var(--text-muted)">Empathize</small></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step">문제정의<br><small style="color:var(--text-muted)">Define</small></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step">아이디어<br><small style="color:var(--text-muted)">Ideate</small></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step">프로토타입<br><small style="color:var(--text-muted)">Prototype</small></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step">테스트<br><small style="color:var(--text-muted)">Test</small></div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>단계</th><th>미술수업 활동</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>공감</strong></td><td>지역사회 문제 관찰, 인터뷰</td></tr>
+                            <tr><td><strong>문제 정의</strong></td><td>시각적 문제 발견 및 정의</td></tr>
+                            <tr><td><strong>아이디어 발상</strong></td><td>브레인스토밍, 스케치</td></tr>
+                            <tr><td><strong>프로토타이핑</strong></td><td>모형 제작, 포스터 제작</td></tr>
+                            <tr><td><strong>테스트</strong></td><td>발표, 동료 피드백</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEAM -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>STEAM 교육</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <p style="font-size:14px; margin-bottom:12px;"><strong>STEM</strong> (Science, Technology, Engineering, Math) + <strong>Arts</strong></p>
+                <ul class="content-list">
+                    <li>수학적 패턴과 미술 (프랙탈, 황금비)</li>
+                    <li>과학 현상의 시각적 표현</li>
+                    <li>건축·디자인에서의 공학적 사고</li>
+                    <li>디지털 미디어 아트</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 4. 비평 이론 ===================== -->
+    <div class="section" id="sec4">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--orange);">4</div>
+            <h2>미술 비평 이론</h2>
+        </div>
+
+        <div class="card open">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔸</span>
+                <h3>펠드만(Feldman)의 미술 비평 4단계</h3>
+                <span class="tag tag-accent">핵심</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0;">
+                    <div style="background:var(--surface2); padding:16px; border-radius:8px; border-top:3px solid var(--blue);">
+                        <strong style="color:var(--blue);">1. 기술 (Description)</strong>
+                        <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">"무엇이 보이는가?" — 판단 없이 객관적 기술</p>
+                    </div>
+                    <div style="background:var(--surface2); padding:16px; border-radius:8px; border-top:3px solid var(--green);">
+                        <strong style="color:var(--green);">2. 분석 (Analysis)</strong>
+                        <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">"어떻게 표현되었는가?" — 조형 요소와 원리 분석</p>
+                    </div>
+                    <div style="background:var(--surface2); padding:16px; border-radius:8px; border-top:3px solid var(--orange);">
+                        <strong style="color:var(--orange);">3. 해석 (Interpretation)</strong>
+                        <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">"무엇을 의미하는가?" — 의미와 메시지 해석</p>
+                    </div>
+                    <div style="background:var(--surface2); padding:16px; border-radius:8px; border-top:3px solid var(--pink);">
+                        <strong style="color:var(--pink);">4. 평가 (Judgment)</strong>
+                        <p style="font-size:13px; color:var(--text-muted); margin-top:6px;">"얼마나 훌륭한가?" — 근거 있는 가치 평가</p>
+                    </div>
+                </div>
+                <h4>평가 기준 4가지</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>기준</th><th>관점</th><th>핵심 질문</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>모방론</strong></td><td>현실 재현</td><td>사실적인가?</td></tr>
+                            <tr><td><strong>표현론</strong></td><td>감정·사상 전달</td><td>감동적인가?</td></tr>
+                            <tr><td><strong>형식론</strong></td><td>조형적 완성도</td><td>형식이 아름다운가?</td></tr>
+                            <tr><td><strong>도구주의</strong></td><td>사회적 기능</td><td>사회에 기여하는가?</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔸</span>
+                <h3>미술 비평의 유형</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>유형</th><th>특징</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>기술적 비평</strong></td><td>작품의 재료, 기법, 형식 분석</td></tr>
+                            <tr><td><strong>역사적 비평</strong></td><td>시대적 맥락, 미술사적 위치 분석</td></tr>
+                            <tr><td><strong>심리학적 비평</strong></td><td>작가의 심리, 무의식 분석 (프로이트)</td></tr>
+                            <tr><td><strong>사회학적 비평</strong></td><td>사회적 맥락, 계급, 권력 관계 분석</td></tr>
+                            <tr><td><strong>기호학적 비평</strong></td><td>작품의 기호와 상징 분석</td></tr>
+                            <tr><td><strong>페미니스트 비평</strong></td><td>젠더 관점에서 작품 재해석</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 5. 미적 발달 ===================== -->
+    <div class="section" id="sec5">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--pink);">5</div>
+            <h2>미적 발달 이론</h2>
+        </div>
+
+        <div class="card open">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔸</span>
+                <h3>파슨스(Parsons)의 미적 발달 5단계</h3>
+                <span class="tag tag-accent">핵심</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>단계</th><th>시기</th><th>특징</th><th>대표 반응</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>1. 선호</strong></td><td>유아기</td><td>밝고 화려한 색에 즉각적 반응</td><td>"예쁜 색이라서 좋아요"</td></tr>
+                            <tr><td><strong>2. 아름다움·사실성</strong></td><td>초등 저학년</td><td>사실적 묘사를 높이 평가</td><td>"진짜처럼 그려서 좋아요"</td></tr>
+                            <tr><td><strong>3. 표현성</strong></td><td>초등 고학년~중학</td><td>감정과 표현의 중요성 인식</td><td>"슬픈 감정이 느껴져서 좋아요"</td></tr>
+                            <tr><td><strong>4. 형식과 양식</strong></td><td>청소년~성인</td><td>미술사적 맥락, 양식 이해</td><td>"인상파 붓터치가 효과적"</td></tr>
+                            <tr><td><strong>5. 자율성</strong></td><td>성인 이후</td><td>독자적 미적 판단 형성</td><td>"미술계에 던진 도전이 혁명적"</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="quote">3단계 → 4단계 전환이 가장 큰 도전: 미술사 지식이 감상의 질을 높임</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔸</span>
+                <h3>아브라함슨(Abramson)의 미적 반응 이론</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="steps">
+                    <div class="step">감각</div>
+                    <span class="step-arrow">→</span>
+                    <div class="step">지각</div>
+                    <span class="step-arrow">→</span>
+                    <div class="step">인지</div>
+                </div>
+                <p style="font-size:14px; margin-top:8px;">미술 교육은 이 세 단계를 모두 활성화해야 함</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 6. 교수학습 ===================== -->
+    <div class="section" id="sec6">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--cyan);">6</div>
+            <h2>미술과 교수·학습 방법</h2>
+            <span class="tag tag-pink">NEW</span>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>프로젝트 기반 학습 (PBL)</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="steps" style="flex-direction:column; align-items:stretch;">
+                    <div class="step" style="text-align:center;">1. 주제 선정 (학생의 관심·지역사회 문제)</div>
+                    <div style="text-align:center; color:var(--text-muted);">↓</div>
+                    <div class="step" style="text-align:center;">2. 탐구 계획 수립</div>
+                    <div style="text-align:center; color:var(--text-muted);">↓</div>
+                    <div class="step" style="text-align:center;">3. 자료 수집 및 탐구 (관찰, 인터뷰, 조사)</div>
+                    <div style="text-align:center; color:var(--text-muted);">↓</div>
+                    <div class="step" style="text-align:center;">4. 작품 제작 (다양한 매체 활용)</div>
+                    <div style="text-align:center; color:var(--text-muted);">↓</div>
+                    <div class="step" style="text-align:center;">5. 발표 및 공유 (전시, 프레젠테이션)</div>
+                    <div style="text-align:center; color:var(--text-muted);">↓</div>
+                    <div class="step" style="text-align:center;">6. 반성 및 평가 (자기평가, 동료평가)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>거꾸로 교실 (Flipped Learning)</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="compare">
+                    <div class="compare-box">
+                        <h5>교실 밖 (사전 학습)</h5>
+                        <ul class="content-list" style="margin:0;">
+                            <li>미술사 영상 감상</li>
+                            <li>기법 시연 영상 시청</li>
+                            <li>작가 인터뷰 자료 탐색</li>
+                        </ul>
+                    </div>
+                    <div class="compare-box">
+                        <h5>교실 안 (대면 수업)</h5>
+                        <ul class="content-list" style="margin:0;">
+                            <li>작품 감상 토론</li>
+                            <li>직접 제작 실습</li>
+                            <li>비평 활동, 발표</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>백워드 설계 <span class="subtitle">Understanding by Design · 위긴스 & 맥타이</span></h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="steps">
+                    <div class="step" style="border-color:var(--accent);">1. 바라는 결과 확인<br><small style="color:var(--text-muted)">빅 아이디어</small></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step" style="border-color:var(--blue);">2. 수용 가능한 증거 결정<br><small style="color:var(--text-muted)">평가 설계</small></div>
+                    <span class="step-arrow">→</span>
+                    <div class="step" style="border-color:var(--green);">3. 학습 경험 계획<br><small style="color:var(--text-muted)">활동 설계</small></div>
+                </div>
+                <h4>미술수업 적용 예시</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>단계</th><th>예시</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>바라는 결과</strong></td><td>"미술은 감정을 소통하는 시각적 언어임을 이해한다"</td></tr>
+                            <tr><td><strong>평가 증거</strong></td><td>감정을 주제로 한 작품 제작 + 작가 노트 작성</td></tr>
+                            <tr><td><strong>학습 경험</strong></td><td>표현주의 감상 → 감정 탐구 → 제작 → 동료 비평</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔹</span>
+                <h3>협동 학습 (Cooperative Learning)</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>유형</th><th>방법</th><th>미술 적용</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>직소(Jigsaw)</strong></td><td>각자 다른 부분 학습 후 공유</td><td>각각 다른 미술 양식 조사 후 발표</td></tr>
+                            <tr><td><strong>모둠 프로젝트</strong></td><td>공동 작업</td><td>협동 벽화, 공동 설치 작품</td></tr>
+                            <tr><td><strong>갤러리 워크</strong></td><td>작품 전시 후 순회 감상</td><td>교실 갤러리, 포스트잇 피드백</td></tr>
+                            <tr><td><strong>또래 튜터링</strong></td><td>학생 간 상호 지도</td><td>기법 시연 및 상호 코칭</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 7. 평가 ===================== -->
+    <div class="section" id="sec7">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--yellow);">7</div>
+            <h2>미술교육 평가</h2>
+            <span class="tag tag-pink">NEW</span>
+        </div>
+
+        <div class="card open">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔸</span>
+                <h3>과정 중심 평가 vs 결과 중심 평가</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>구분</th><th>과정 중심 평가</th><th>결과 중심 평가</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>평가 시점</strong></td><td>학습 과정 전반</td><td>학습 종료 후</td></tr>
+                            <tr><td><strong>평가 대상</strong></td><td>탐구 과정, 태도, 발전 정도</td><td>완성된 작품의 완성도</td></tr>
+                            <tr><td><strong>평가 방법</strong></td><td>관찰, 대화, 포트폴리오</td><td>실기 시험, 작품 평가</td></tr>
+                            <tr><td><strong>피드백</strong></td><td>형성적 (즉각적)</td><td>총괄적 (사후적)</td></tr>
+                            <tr><td><strong>강조점</strong></td><td><strong>어떻게</strong> 만들었는가</td><td><strong>무엇을</strong> 만들었는가</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="quote">2022 개정 교육과정은 <strong>과정 중심 평가</strong>를 강조</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔸</span>
+                <h3>포트폴리오 평가</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <p style="font-size:14px; margin-bottom:12px;">학생의 작품, 스케치, 아이디어 노트, 반성문 등을 체계적으로 수집·정리. 시간에 따른 <strong>성장과 발전</strong>을 평가.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>구성 요소</th><th>내용</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>작품</strong></td><td>완성작 및 과정 작품</td></tr>
+                            <tr><td><strong>스케치·아이디어 노트</strong></td><td>구상 과정 기록</td></tr>
+                            <tr><td><strong>자기 반성문</strong></td><td>창작 과정에 대한 성찰</td></tr>
+                            <tr><td><strong>작가 노트</strong></td><td>작품 의도와 설명 (Artist Statement)</td></tr>
+                            <tr><td><strong>동료 피드백</strong></td><td>상호 감상 내용</td></tr>
+                            <tr><td><strong>참고 자료</strong></td><td>리서치, 영감 이미지 등</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔸</span>
+                <h3>루브릭(Rubric) 기반 평가</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <p style="font-size:14px; margin-bottom:12px;">평가 기준과 수준을 구체적으로 기술한 채점 기준표. 평가의 투명성, 객관성, 일관성 확보.</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>평가 기준</th><th style="color:var(--green);">우수 (4)</th><th style="color:var(--blue);">보통 (3)</th><th style="color:var(--orange);">노력 필요 (2)</th><th style="color:var(--red);">미흡 (1)</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>창의적 표현</strong></td><td>독창적 아이디어</td><td>나름의 아이디어</td><td>타 작품 영향 큼</td><td>아이디어 부재</td></tr>
+                            <tr><td><strong>조형 요소</strong></td><td>효과적 활용</td><td>기본적 활용</td><td>제한적 활용</td><td>거의 못함</td></tr>
+                            <tr><td><strong>제작 과정</strong></td><td>계획적·지속적</td><td>전반적 성실</td><td>간헐적 참여</td><td>소극적</td></tr>
+                            <tr><td><strong>작품 설명</strong></td><td>논리적 설명</td><td>기본적 설명</td><td>설명 불충분</td><td>설명 불가</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔸</span>
+                <h3>자기평가 · 동료평가</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="compare">
+                    <div class="compare-box">
+                        <h5>자기평가 (Self-Assessment)</h5>
+                        <ul class="content-list" style="margin:0;">
+                            <li>스스로 되돌아보고 평가</li>
+                            <li>체크리스트, 반성 일지, 작가 노트</li>
+                            <li>메타인지 능력 향상</li>
+                        </ul>
+                    </div>
+                    <div class="compare-box">
+                        <h5>동료평가 (Peer Assessment)</h5>
+                        <ul class="content-list" style="margin:0;">
+                            <li>동료 작품 상호 평가</li>
+                            <li>갤러리 워크, 피드백 카드</li>
+                            <li>비평 능력·다양한 관점 경험</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="quote">효과적 동료평가 조건: 구체적 기준 사전 제시 + 건설적 피드백 문화 + "좋은 점 + 개선점 + 제안" 형식</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 8. 트렌드 ===================== -->
+    <div class="section" id="sec8">
+        <div class="section-header">
+            <div class="section-num" style="background: linear-gradient(135deg, var(--accent), var(--blue));">8</div>
+            <h2>현대 미술교육 트렌드</h2>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🌐</span>
+                <h3>비주얼 리터러시 <span class="subtitle">Visual Literacy</span></h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="quote">시각적 이미지를 <strong>읽고(read), 해석하고(interpret), 창조하는(create)</strong> 능력</div>
+                <ul class="content-list">
+                    <li>디지털 시대: 정보의 90% 이상이 시각적 형태로 전달</li>
+                    <li>SNS, 유튜브, 광고 등 시각 정보의 홍수</li>
+                    <li>비판적 미디어 리터러시의 핵심 요소</li>
+                </ul>
+                <div class="ux-connect">🔗 비주얼 리터러시 ↔ UX/UI — 시각 정보 해독 = UI 이해 능력 / 이미지 제작 = UI 디자인 능력</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🌐</span>
+                <h3>디지털 미술교육</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>도구</th><th>활용</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>iPad + Pencil</strong></td><td>디지털 드로잉, 스케치</td></tr>
+                            <tr><td><strong>Procreate</strong></td><td>디지털 페인팅</td></tr>
+                            <tr><td><strong>Canva</strong></td><td>그래픽 디자인</td></tr>
+                            <tr><td><strong>Adobe Express</strong></td><td>포스터, 영상 제작</td></tr>
+                            <tr><td><strong>Google Arts & Culture</strong></td><td>미술 작품 감상</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="quote">핵심 과제: 디지털 도구가 창의성을 '보조'하는가, '대체'하는가?</div>
+            </div>
+        </div>
+
+        <!-- AI -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🌐</span>
+                <h3>AI 시대의 미술교육</h3>
+                <span class="tag tag-pink">NEW</span>
+                <span class="tag tag-orange">면접 필수</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <h4>AI 시대 미술교육의 존재 이유</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>관점</th><th>미술교육의 가치</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>창작 과정</strong></td><td>핵심은 결과물이 아닌 사고·감정·표현의 <strong>과정</strong> (로웬펠드)</td></tr>
+                            <tr><td><strong>감각적 경험</strong></td><td>재료를 만지고 오감을 활용하는 <strong>신체적 경험</strong>은 AI 대체 불가</td></tr>
+                            <tr><td><strong>비판적 문해력</strong></td><td>AI 생성 이미지를 <strong>비판적으로 읽고 판단</strong>하는 능력</td></tr>
+                            <tr><td><strong>자아 표현</strong></td><td>자기 감정과 경험의 시각적 표현은 <strong>인간 고유의 활동</strong></td></tr>
+                            <tr><td><strong>윤리적 판단</strong></td><td>AI 이미지의 저작권, 편향, 딥페이크 등 <strong>윤리적 문제</strong></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h4>AI를 활용한 미술교육 방안</h4>
+                <ul class="content-list">
+                    <li>AI를 <strong>창작 도구의 하나</strong>로 활용 (AI + 전통 매체 혼합)</li>
+                    <li>AI 생성 이미지와 인간 작품의 <strong>차이 토론</strong></li>
+                    <li>AI의 <strong>편향과 한계</strong> 비판적 분석</li>
+                    <li>AI 프롬프트 작성을 통한 <strong>시각적 사고력</strong> 훈련</li>
+                </ul>
+                <div class="ux-connect">🔗 UX 연계 — AI 도구를 활용하되, 사용자 중심 사고와 창의적 판단은 인간의 역할</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🌐</span>
+                <h3>사회 참여 미술교육 · 학습자 중심 미술교육</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="compare">
+                    <div class="compare-box">
+                        <h5>사회 참여 미술교육</h5>
+                        <ul class="content-list" style="margin:0;">
+                            <li>미술로 사회 문제 참여·변화 추구</li>
+                            <li>환경, 인권, 다문화 주제</li>
+                            <li>지역사회 연계 프로젝트</li>
+                        </ul>
+                    </div>
+                    <div class="compare-box">
+                        <h5>학습자 중심 미술교육</h5>
+                        <ul class="content-list" style="margin:0;">
+                            <li>학생의 관심과 경험에서 출발</li>
+                            <li>선택권과 자율성 부여</li>
+                            <li>과정 중심 평가, 실패 허용</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="ux-connect">🔗 학습자 중심 교육 = User-Centered Design / 학생 니즈 파악 = 사용자 리서치</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 9. 변천사 ===================== -->
+    <div class="section" id="sec9">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--green);">9</div>
+            <h2>한국 미술교육과정 변천사</h2>
+            <span class="tag tag-pink">NEW</span>
+        </div>
+
+        <div class="card open">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">📜</span>
+                <h3>시기별 변화 흐름</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>시기</th><th>특징</th><th>미술교육 강조점</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>교수요목기</strong><br><small>1946~1954</small></td><td>해방 이후 미군정기</td><td>도화·공작 중심, 기능 교육</td></tr>
+                            <tr><td><strong>1차</strong><br><small>1954~1963</small></td><td>교과 중심</td><td>묘사력, 기술 중심</td></tr>
+                            <tr><td><strong>2차</strong><br><small>1963~1973</small></td><td>경험 중심 (듀이)</td><td>생활 경험과 연계한 미술</td></tr>
+                            <tr><td><strong>3차</strong><br><small>1973~1981</small></td><td>학문 중심 (브루너)</td><td>미술의 기본 개념·원리</td></tr>
+                            <tr><td><strong>4차</strong><br><small>1981~1987</small></td><td>인간 중심</td><td>전인교육으로서의 미술</td></tr>
+                            <tr><td><strong>5차</strong><br><small>1987~1992</small></td><td>기본 교육과정 강화</td><td>표현·감상 영역 구분</td></tr>
+                            <tr><td><strong>6차</strong><br><small>1992~1997</small></td><td>학문적 성격 강화</td><td>DBAE 영향, 미술비평 도입</td></tr>
+                            <tr><td><strong>7차</strong><br><small>1997~2007</small></td><td>수준별 교육과정</td><td>체험·표현·감상 3영역</td></tr>
+                            <tr><td><strong>2009 개정</strong></td><td>핵심역량 도입</td><td>미적 감수성, 창의·융합</td></tr>
+                            <tr><td><strong>2015 개정</strong></td><td>핵심역량 중심</td><td>과정 중심 평가</td></tr>
+                            <tr><td style="color:var(--accent-light);"><strong>2022 개정</strong></td><td style="color:var(--accent-light);">깊은 이해, 역량 중심</td><td style="color:var(--accent-light);">디지털 소양, 생태전환, 포용성</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h4>핵심 변화 흐름</h4>
+                <div class="diagram"><span class="hl">기능·기술 중심</span> (1~2차)
+    ↓
+<span class="hl2">학문 중심 + DBAE 영향</span> (3~6차)
+    ↓
+<span class="hl3">3영역 체제: 체험·표현·감상</span> (7차~)
+    ↓
+<span class="hl">핵심역량 중심 + 과정 중심 평가</span> (2015~)
+    ↓
+<span class="hl2">디지털 소양 + 생태전환 + 포용적 교육</span> (2022 개정)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 10. 2022 교육과정 ===================== -->
+    <div class="section" id="sec10">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--blue);">10</div>
+            <h2>2022 개정 교육과정 미술</h2>
+        </div>
+
+        <div class="card open">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">📋</span>
+                <h3>핵심 역량 & 아이디어</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <h4>핵심 역량</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>역량</th><th>내용</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>미적 감수성</strong></td><td>다양한 대상과 현상에서 미적 특질을 감지하고 반응</td></tr>
+                            <tr><td><strong>시각적 소통 능력</strong></td><td>시각 언어로 자신의 생각과 감정을 소통</td></tr>
+                            <tr><td><strong>창의·융합 능력</strong></td><td>미술과 타 분야를 연계하여 창의적으로 문제 해결</td></tr>
+                            <tr><td><strong>미술 문화 이해 능력</strong></td><td>다양한 미술 문화를 이해하고 존중</td></tr>
+                            <tr><td><strong>자기 주도적 학습 능력</strong></td><td>스스로 학습을 계획하고 성찰</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <h4>핵심 아이디어 (Big Ideas)</h4>
+                <ul class="content-list">
+                    <li>미술은 느낌과 생각을 <strong>시각적으로 소통</strong>하는 수단</li>
+                    <li>미술은 <strong>문화의 반영</strong>이자 문화를 만들어가는 과정</li>
+                    <li>미술은 <strong>창의적 문제 해결</strong>의 과정</li>
+                    <li>미술은 <strong>삶을 풍요롭게</strong> 하는 인간의 활동</li>
+                </ul>
+                <h4>2022 개정의 새로운 강조점</h4>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;">
+                    <div class="tag tag-accent" style="padding:6px 14px; font-size:13px;">깊은 이해 (Deep Understanding)</div>
+                    <div class="tag tag-blue" style="padding:6px 14px; font-size:13px;">디지털 소양</div>
+                    <div class="tag tag-green" style="padding:6px 14px; font-size:13px;">생태전환 교육</div>
+                    <div class="tag tag-pink" style="padding:6px 14px; font-size:13px;">포용적 교육</div>
+                    <div class="tag tag-orange" style="padding:6px 14px; font-size:13px;">삶과의 연계</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 11. UX 연계 ===================== -->
+    <div class="section" id="sec11">
+        <div class="section-header">
+            <div class="section-num" style="background: linear-gradient(135deg, var(--cyan), var(--accent));">11</div>
+            <h2>UX·UI와 미술교육 연계 포인트</h2>
+        </div>
+
+        <div class="card open">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔗</span>
+                <h3>개념 대응표</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>UX/UI 개념</th><th>미술교육 개념</th><th>공통 핵심</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>사용자 리서치</strong></td><td>학습자 분석</td><td>대상 이해</td></tr>
+                            <tr><td><strong>퍼소나(Persona)</strong></td><td>학습자 특성 프로파일</td><td>개별화</td></tr>
+                            <tr><td><strong>사용자 경험(UX)</strong></td><td>학습 경험(LX)</td><td>경험 설계</td></tr>
+                            <tr><td><strong>정보 구조(IA)</strong></td><td>수업 구조 설계</td><td>체계적 구성</td></tr>
+                            <tr><td><strong>프로토타이핑</strong></td><td>수업 시범 운영</td><td>반복적 개선</td></tr>
+                            <tr><td><strong>사용성 테스트</strong></td><td>수업 평가 및 피드백</td><td>검증</td></tr>
+                            <tr><td><strong>디자인 시스템</strong></td><td>교육과정 체계</td><td>일관성</td></tr>
+                            <tr><td><strong>Human-Centered Design</strong></td><td>학습자 중심 교육</td><td>사람 중심</td></tr>
+                            <tr><td><strong>게슈탈트 원리 (UI)</strong></td><td>시지각 이론 (아른하임)</td><td>시각적 인지</td></tr>
+                            <tr><td><strong>반복 설계(Iteration)</strong></td><td>수업 개선 순환</td><td>지속적 개선</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">🔬</span>
+                <h3>연구 가능 주제</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <ul class="content-list">
+                    <li><strong>UX 리서치 방법을 적용한 학습자 미술 요구 분석</strong><br><span style="color:var(--text-muted); font-size:13px;">사용자 인터뷰 → 학생 미술 경험 인터뷰 / 사용성 테스트 → 수업 참여도 관찰</span></li>
+                    <li><strong>디자인 씽킹 기반 창의적 미술교육 프로그램</strong><br><span style="color:var(--text-muted); font-size:13px;">Design Thinking 5단계를 미술 수업에 적용</span></li>
+                    <li><strong>비주얼 리터러시 향상을 위한 UI/UX 소양 교육</strong><br><span style="color:var(--text-muted); font-size:13px;">인터페이스 디자인 분석을 통한 시각 문해력 교육</span></li>
+                    <li><strong>디지털 미디어를 활용한 아동 미술교육 효과 연구</strong><br><span style="color:var(--text-muted); font-size:13px;">전통 미술 재료 vs 디지털 도구 비교</span></li>
+                    <li><strong>AI 시대 미술교육에서의 시각적 사고력 연구</strong><br><span style="color:var(--text-muted); font-size:13px;">AI 생성 이미지에 대한 비판적 리터러시 교육 방안</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 12. 면접 ===================== -->
+    <div class="section" id="sec12">
+        <div class="section-header">
+            <div class="section-num" style="background: var(--red);">12</div>
+            <h2>면접 예상 질문 & 답변 전략</h2>
+        </div>
+
+        <!-- 이론 관련 -->
+        <div class="card open">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">📝</span>
+                <h3>미술교육 이론 관련</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--blue);">
+                    <strong style="color:var(--blue);">Q1. 로웬펠드의 아동 미술 발달 단계를 설명하고, 본인의 과외 경험과 연결해서 말해보세요.</strong>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:8px;">전략: 6단계 간략 설명 → 과외했던 아이의 나이대 확인 → 해당 단계 특징과 지도 경험 연결</p>
+                </div>
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--green);">
+                    <strong style="color:var(--green);">Q2. DBAE란 무엇이며, 현 교육과정에 어떻게 적용할 수 있나요?</strong>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:8px;">전략: DBAE 4영역 설명 → 2022 개정 교육과정 연계 → 실제 수업 적용 예시</p>
+                </div>
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--orange);">
+                    <strong style="color:var(--orange);">Q3. 아이스너와 로웬펠드의 미술교육 철학 차이를 설명해보세요.</strong>
+                    <div class="table-wrap" style="margin-top:8px;">
+                        <table>
+                            <thead><tr><th>구분</th><th>로웬펠드</th><th>아이스너</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>강조</strong></td><td>자유로운 자기표현, 창의성</td><td>학문적·인지적 발달</td></tr>
+                                <tr><td><strong>교사 역할</strong></td><td>방해하지 않는 지원자</td><td>체계적 교육 제공자</td></tr>
+                                <tr><td><strong>교육 내용</strong></td><td>창작 과정 중심</td><td>DBAE 4영역 통합</td></tr>
+                                <tr><td><strong>평가</strong></td><td>과정 중심</td><td>내용 성취 중심</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--accent);">
+                    <strong style="color:var(--accent-light);">Q4. DBAE와 VCAE의 차이점과 각각의 장단점을 설명해보세요.</strong>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:8px;">전략: 미술교육 패러다임 전환으로 설명 → DBAE(모더니즘) vs VCAE(포스트모더니즘) → 현재는 두 관점의 균형 필요</p>
+                </div>
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--cyan);">
+                    <strong style="color:var(--cyan);">Q5. 로웬펠드와 비고츠키의 교사 역할 관점 차이를 설명하세요.</strong>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:8px;">전략: 로웬펠드(자연적 발달, 최소 개입) vs 비고츠키(ZPD, 적극적 스캐폴딩) → 현장에서는 균형 필요</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- UX 관련 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">📝</span>
+                <h3>UX/UI 배경 관련</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--cyan);">
+                    <strong style="color:var(--cyan);">Q6. UX/UI 전공이 미술교육에 어떤 강점이 될 수 있나요?</strong>
+                    <ul class="content-list" style="margin-top:8px;">
+                        <li>Human-Centered Design → 학습자 중심 교육 철학</li>
+                        <li>비주얼 리터러시 전문성 → 디지털 시대 미술교육</li>
+                        <li>디자인 씽킹 방법론 → 창의적 문제 해결 수업</li>
+                        <li>게슈탈트/시지각 지식 → 아른하임 이론과 직결</li>
+                    </ul>
+                </div>
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--accent);">
+                    <strong style="color:var(--accent-light);">Q7. 연구하고 싶은 주제와 그 이유를 말해보세요.</strong>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:8px;">전략: 연구 주제 명확 제시 → 사회적 필요성 → UX 배경의 기여 → 기대 효과</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 관련 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">📝</span>
+                <h3>AI·디지털 시대 관련</h3>
+                <span class="tag tag-orange">면접 필수</span>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--pink);">
+                    <strong style="color:var(--pink);">Q8. AI가 그림을 그리는 시대에 미술교육의 의미는?</strong>
+                    <ul class="content-list" style="margin-top:8px;">
+                        <li>핵심은 결과물이 아닌 <strong>과정</strong> (로웬펠드)</li>
+                        <li>감각적·신체적 경험은 AI가 대체 불가</li>
+                        <li>AI 이미지를 <strong>비판적으로 읽는 능력</strong>이 더 중요</li>
+                        <li>인간 고유의 <strong>창의적 사고와 감정 표현</strong>이 미술교육의 본질</li>
+                        <li>UX 분야 AI 도구 활용 경험으로 구체적 사례 제시</li>
+                    </ul>
+                </div>
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--blue);">
+                    <strong style="color:var(--blue);">Q9. 디지털 미술교육과 전통 미술교육의 관계는?</strong>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:8px;">전략: 이분법 대립이 아닌 <strong>상호보완적 관계</strong> → 로웬펠드(감각적 경험) + 디지털(확장성) → 2022 교육과정 디지털 소양 연계</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 다문화 관련 -->
+        <div class="card">
+            <div class="card-header" onclick="this.parentElement.classList.toggle('open')">
+                <span class="icon">📝</span>
+                <h3>다문화·사회 참여 관련</h3>
+                <span class="chevron">▼</span>
+            </div>
+            <div class="card-body">
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--green);">
+                    <strong style="color:var(--green);">Q10. 다문화 미술교육의 구체적 수업 사례를 제시해보세요.</strong>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:8px;">전략: Banks 4단계 중 변혁적 접근 이상 제시 → 단순 문화 소개를 넘어 비판적 관점 포함</p>
+                </div>
+                <div style="background:var(--surface2); border-radius:8px; padding:16px; margin-bottom:12px; border-left:3px solid var(--orange);">
+                    <strong style="color:var(--orange);">Q11. 미술교육이 사회적으로 어떤 역할을 할 수 있나요?</strong>
+                    <p style="font-size:13px; color:var(--text-muted); margin-top:8px;">전략: 사회 참여 미술교육 + 비주얼 리터러시 통한 비판적 시민 양성 → 구체적 사례</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 필수 암기 요약 ===================== -->
+    <div class="section" id="summary">
+        <div class="section-header">
+            <div class="section-num" style="background: linear-gradient(135deg, var(--accent), var(--pink));">★</div>
+            <h2>필수 암기 요약</h2>
+        </div>
+
+        <div class="summary-box">
+            <h4 style="margin-bottom:16px; font-size:16px;">핵심 학자 키워드</h4>
+            <div class="summary-grid">
+                <div class="summary-item"><span class="name">로웬펠드</span><span class="desc">아동 발달 6단계 + 창의성 중심</span></div>
+                <div class="summary-item"><span class="name">듀이</span><span class="desc">Art as Experience + 경험 중심</span></div>
+                <div class="summary-item"><span class="name">리드</span><span class="desc">Education Through Art + 전인교육</span></div>
+                <div class="summary-item"><span class="name">아이스너</span><span class="desc">DBAE + 인지적 가치 + 영 교육과정</span></div>
+                <div class="summary-item"><span class="name">가드너</span><span class="desc">다중지능 + 시각-공간지능</span></div>
+                <div class="summary-item"><span class="name">비고츠키</span><span class="desc">ZPD + 스캐폴딩</span></div>
+                <div class="summary-item"><span class="name">아른하임</span><span class="desc">시지각 + 게슈탈트 + "보는 것=사고"</span></div>
+                <div class="summary-item"><span class="name">채프먼</span><span class="desc">미술 학습 3단계 (지각→제작→반성)</span></div>
+                <div class="summary-item"><span class="name">랭거</span><span class="desc">예술 = 감정의 상징적 형식</span></div>
+                <div class="summary-item"><span class="name">펠드만</span><span class="desc">비평 4단계 (기술→분석→해석→평가)</span></div>
+                <div class="summary-item"><span class="name">파슨스</span><span class="desc">미적 발달 5단계</span></div>
+                <div class="summary-item"><span class="name">프리드먼</span><span class="desc">VCAE + 시각문화 미술교육</span></div>
+            </div>
+        </div>
+
+        <h3 style="margin:24px 0 16px; font-size:18px;">최종 학습 우선순위</h3>
+
+        <div class="priority">
+            <div class="priority-num" style="background:var(--accent); color:#fff;">1</div>
+            <div class="priority-text"><strong>로웬펠드 발달 단계</strong> <span class="sub">필수 암기</span></div>
+        </div>
+        <div class="priority">
+            <div class="priority-num" style="background:var(--blue); color:#fff;">2</div>
+            <div class="priority-text"><strong>DBAE 4영역 + VCAE 비교</strong> <span class="sub">패러다임 전환 이해</span></div>
+        </div>
+        <div class="priority">
+            <div class="priority-num" style="background:var(--green); color:#fff;">3</div>
+            <div class="priority-text"><strong>펠드만 비평 4단계</strong> <span class="sub">감상 수업 필수</span></div>
+        </div>
+        <div class="priority">
+            <div class="priority-num" style="background:var(--orange); color:#fff;">4</div>
+            <div class="priority-text"><strong>아른하임 시지각 이론</strong> <span class="sub">UX 연계 강점</span></div>
+        </div>
+        <div class="priority">
+            <div class="priority-num" style="background:var(--pink); color:#fff;">5</div>
+            <div class="priority-text"><strong>듀이 경험 중심 교육</strong></div>
+        </div>
+        <div class="priority">
+            <div class="priority-num" style="background:var(--cyan); color:#fff;">6</div>
+            <div class="priority-text"><strong>2022 개정 교육과정 핵심 역량</strong></div>
+        </div>
+        <div class="priority">
+            <div class="priority-num" style="background:var(--accent); color:#fff;">7</div>
+            <div class="priority-text"><strong>파슨스 미적 발달 5단계</strong></div>
+        </div>
+        <div class="priority">
+            <div class="priority-num" style="background:var(--red); color:#fff;">8</div>
+            <div class="priority-text"><strong>AI 시대 미술교육의 가치</strong> <span class="sub">시사 이슈</span></div>
+        </div>
+        <div class="priority">
+            <div class="priority-num" style="background:var(--green); color:#fff;">9</div>
+            <div class="priority-text"><strong>한국 미술교육과정 변천 흐름</strong></div>
+        </div>
+        <div class="priority">
+            <div class="priority-num" style="background:var(--blue); color:#fff;">10</div>
+            <div class="priority-text"><strong>비고츠키 vs 로웬펠드 교사 역할 비교</strong></div>
+        </div>
+
+        <p style="text-align:center; margin-top:40px; color:var(--text-muted); font-size:13px;">
+            마지막 업데이트: 2026년 3월 · 이화여대 교육대학원 미술교육 전공 입시 대비
+        </p>
+    </div>
+</div>
+
+<!-- Scroll to top button -->
+<button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+    // Scroll to top visibility
+    window.addEventListener('scroll', () => {
+        const btn = document.getElementById('scrollTop');
+        btn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+    });
+
+    // Active sidebar link on scroll
+    const sections = document.querySelectorAll('.section');
+    const links = document.querySelectorAll('.sidebar a');
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(s => {
+            if (window.scrollY >= s.offsetTop - 100) {
+                current = s.id;
+            }
+        });
+        links.forEach(a => {
+            a.classList.remove('active');
+            if (a.getAttribute('href') === '#' + current) {
+                a.classList.add('active');
+            }
+        });
+    });
+
+    // Close sidebar on mobile when clicking a link
+    document.querySelectorAll('.sidebar a').forEach(a => {
+        a.addEventListener('click', () => {
+            if (window.innerWidth <= 900) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        });
+    });
+</script>
+</body>
+</html>
