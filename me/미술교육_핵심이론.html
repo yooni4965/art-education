@@ -468,7 +468,7 @@
             border-color: var(--accent);
         }
 
-        /* Responsive */
+        /* Responsive — Tablet */
         @media (max-width: 900px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.open { transform: translateX(0); }
@@ -476,6 +476,133 @@
             .main { margin-left: 0; padding: 24px 20px 100px; }
             .compare { grid-template-columns: 1fr; }
             .summary-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Responsive — Mobile */
+        @media (max-width: 600px) {
+            body { font-size: 14px; }
+
+            .sidebar { transform: translateX(-100%); width: 85vw; }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-toggle { display: flex; align-items: center; justify-content: center; }
+
+            .main { margin-left: 0; padding: 16px 14px 100px; }
+
+            /* Hero */
+            .hero { padding: 36px 0 28px; margin-bottom: 32px; }
+            .hero h1 { font-size: 22px; }
+            .hero p { font-size: 12px; }
+
+            /* Sections */
+            .section { margin-bottom: 36px; }
+            .section-header { gap: 8px; margin-bottom: 16px; }
+            .section-header h2 { font-size: 17px; }
+            .section-num { width: 30px; height: 30px; font-size: 14px; border-radius: 8px; }
+
+            /* Cards */
+            .card { margin-bottom: 12px; }
+            .card-header { padding: 14px 14px; gap: 8px; flex-wrap: wrap; }
+            .card-header h3 { font-size: 14px; width: 100%; order: 1; }
+            .card-header .icon { font-size: 18px; order: 0; }
+            .card-header .subtitle { display: block; font-size: 11px; margin-top: 2px; }
+            .card-header .tag { font-size: 10px; order: 2; }
+            .card-header .chevron { order: 0; position: absolute; right: 14px; top: 16px; }
+            .card-header { position: relative; }
+            .card-body { padding: 0 14px 16px; }
+            .card-body h4 { font-size: 14px; margin: 16px 0 6px; }
+
+            /* Tags on mobile */
+            .tag { padding: 2px 8px; font-size: 10px; }
+
+            /* Info grid */
+            .info-grid { grid-template-columns: 1fr; gap: 4px 0; font-size: 13px; }
+            .info-grid .label {
+                color: var(--accent-light);
+                font-size: 11px;
+                margin-top: 8px;
+            }
+
+            /* Tables — horizontal scroll + bigger touch targets */
+            .table-wrap { margin: 12px -14px; border-radius: 0; border-left: none; border-right: none; }
+            table { font-size: 12px; }
+            thead th { padding: 8px 10px; font-size: 11px; }
+            tbody td { padding: 10px 10px; }
+
+            /* Lists */
+            .content-list { padding-left: 16px; margin: 8px 0; }
+            .content-list li { margin-bottom: 6px; font-size: 13px; }
+
+            /* Quote */
+            .quote { padding: 10px 12px; margin: 12px 0; font-size: 13px; }
+
+            /* Diagram */
+            .diagram { padding: 12px 14px; font-size: 11px; line-height: 1.7; margin: 12px -14px; border-radius: 0; border-left: none; border-right: none; }
+
+            /* Steps — stack vertically */
+            .steps { flex-direction: column; align-items: stretch; gap: 4px; }
+            .step { text-align: center; padding: 10px 14px; font-size: 13px; }
+            .step-arrow { text-align: center; font-size: 14px; transform: rotate(90deg); }
+
+            /* Compare boxes */
+            .compare { grid-template-columns: 1fr; gap: 8px; }
+            .compare-box { padding: 12px; }
+            .compare-box h5 { font-size: 12px; }
+
+            /* DBAE 4 grid */
+            .card-body > div[style*="grid-template-columns: 1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Feldman 4 grid */
+            div[style*="grid-template-columns:1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Summary */
+            .summary-box { padding: 16px; }
+            .summary-grid { grid-template-columns: 1fr; gap: 4px; }
+            .summary-item { font-size: 12px; gap: 6px; }
+            .summary-item .name { min-width: 60px; font-size: 12px; }
+
+            /* Priority */
+            .priority { padding: 10px 12px; gap: 10px; }
+            .priority-num { width: 24px; height: 24px; font-size: 11px; }
+            .priority-text { font-size: 13px; }
+            .priority-text .sub { font-size: 11px; }
+
+            /* UX badge */
+            .ux-connect { font-size: 12px; padding: 8px 10px; }
+
+            /* Scroll top & sidebar toggle */
+            .scroll-top { width: 40px; height: 40px; font-size: 16px; bottom: 16px; right: 16px; }
+            .sidebar-toggle { width: 44px; height: 44px; font-size: 18px; bottom: 16px; left: 16px; }
+
+            /* Sidebar overlay */
+            .sidebar.open + .sidebar-overlay { display: block; }
+        }
+
+        /* Sidebar overlay for mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 99;
+        }
+
+        /* Development stages — mobile 2-col grid */
+        @media (max-width: 600px) {
+            .dev-stages {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px !important;
+            }
+            .dev-stages .step-arrow { display: none; }
+            .dev-stages .step {
+                text-align: center;
+                padding: 12px 8px;
+                font-size: 13px;
+            }
         }
     </style>
 </head>
@@ -509,7 +636,8 @@
     <a href="#summary">필수 암기 요약</a>
 </nav>
 
-<button class="sidebar-toggle" id="sidebarToggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰</button>
 
 <!-- Main -->
 <div class="main">
@@ -853,7 +981,7 @@
             <h2>아동 미술 발달 단계 (로웬펠드)</h2>
         </div>
 
-        <div class="steps" style="margin-bottom:24px; justify-content:center;">
+        <div class="steps dev-stages" style="margin-bottom:24px; justify-content:center;">
             <div class="step" style="border-color:var(--pink);">난화기<br><small style="color:var(--text-muted)">2~4세</small></div>
             <span class="step-arrow">→</span>
             <div class="step" style="border-color:var(--orange);">전도식기<br><small style="color:var(--text-muted)">4~7세</small></div>
@@ -1999,13 +2127,34 @@
         });
     });
 
+    // Sidebar functions
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        sidebar.classList.toggle('open');
+        overlay.style.display = sidebar.classList.contains('open') ? 'block' : 'none';
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').style.display = 'none';
+    }
+
     // Close sidebar on mobile when clicking a link
     document.querySelectorAll('.sidebar a').forEach(a => {
         a.addEventListener('click', () => {
             if (window.innerWidth <= 900) {
-                document.getElementById('sidebar').classList.remove('open');
+                closeSidebar();
             }
         });
+    });
+
+    // Prevent body scroll when sidebar is open on mobile
+    document.getElementById('sidebar').addEventListener('transitionend', () => {
+        if (document.getElementById('sidebar').classList.contains('open') && window.innerWidth <= 600) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = '';
+        }
     });
 </script>
 </body>
