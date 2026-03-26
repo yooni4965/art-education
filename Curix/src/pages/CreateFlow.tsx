@@ -568,6 +568,9 @@ export default function CreateFlow() {
                       className={`w-full text-left p-4 rounded-xl border transition-all ${tone === o.label ? 'border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900' : 'border-zinc-200 bg-white hover:border-zinc-300'}`}>
                       <div className="text-[14px] font-medium">{o.label}</div>
                       <div className="text-[12px] text-zinc-500 mt-0.5">{o.desc}</div>
+                      <div className={`text-[12px] mt-2 pt-2 border-t leading-relaxed italic ${tone === o.label ? 'border-zinc-200 text-zinc-600' : 'border-zinc-100 text-zinc-400'}`}>
+                        "{o.preview}"
+                      </div>
                     </button>
                   ))}
                 </div>

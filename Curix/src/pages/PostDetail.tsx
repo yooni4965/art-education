@@ -19,8 +19,8 @@ export default function PostDetail() {
         <div className="text-6xl font-bold text-zinc-200 mb-4">404</div>
         <h1 className="text-xl font-semibold mb-2">브리핑을 찾을 수 없습니다</h1>
         <p className="text-zinc-500 mb-6 text-sm">요청하신 브리핑이 존재하지 않거나 삭제되었습니다.</p>
-        <Link to="/use-cases" className="inline-flex items-center gap-1.5 text-indigo-600 font-medium text-sm hover:underline">
-          <ArrowLeft className="w-4 h-4" /> 활용 사례로 돌아가기
+        <Link to="/" className="inline-flex items-center gap-1.5 text-indigo-600 font-medium text-sm hover:underline">
+          <ArrowLeft className="w-4 h-4" /> 홈으로 돌아가기
         </Link>
       </div>
     </div>
@@ -36,8 +36,8 @@ export default function PostDetail() {
       {/* ═══ Sticky Header ═══ */}
       <div className="sticky top-16 z-20 bg-white/90 backdrop-blur-sm border-b border-zinc-100">
         <div className="max-w-3xl mx-auto px-6 h-12 flex items-center justify-between">
-          <Link to="/use-cases" className="flex items-center gap-1.5 text-[13px] text-zinc-500 hover:text-zinc-900 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> 목록
+          <Link to="/" className="flex items-center gap-1.5 text-[13px] text-zinc-500 hover:text-zinc-900 transition-colors">
+            <ArrowLeft className="w-4 h-4" /> 홈
           </Link>
           <div className="flex items-center gap-1">
             <button onClick={() => setSaved(!saved)}

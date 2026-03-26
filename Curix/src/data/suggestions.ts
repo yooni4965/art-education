@@ -22,7 +22,7 @@ export const READING_TIME_OPTIONS = ['3분 이내', '5분 이내', '10분 이상
 export const FREQUENCY_OPTIONS = ['매일', '주 5회', '주 2-3회', '주 1회']
 
 export const TONE_OPTIONS = [
-  { label: '친근하고 편안한', desc: '가볍게 읽기 좋은 구어체 스타일' },
-  { label: '전문적이고 깊이 있는', desc: '심층 분석과 전문 용어 포함' },
-  { label: '간결하고 실용적인', desc: '핵심만 압축한 정보 전달 위주' },
+  { label: '친근하고 편안한', desc: '가볍게 읽기 좋은 구어체 스타일', preview: '오늘도 AI 업계에서 재밌는 일이 있었어요! 같이 한번 살펴볼까요?' },
+  { label: '전문적이고 깊이 있는', desc: '심층 분석과 전문 용어 포함', preview: 'EU AI Act 시행 이후 기업 컴플라이언스 전략의 구조적 변화를 분석합니다.' },
+  { label: '간결하고 실용적인', desc: '핵심만 압축한 정보 전달 위주', preview: 'AI 규제 3줄 요약: ① 고위험 분류 확정 ② 벌금 최대 7% ③ 6월 시행' },
 ]

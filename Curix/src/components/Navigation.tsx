@@ -53,16 +53,6 @@ export default function Navigation() {
           ))}
         </div>
 
-        {/* CTA */}
-        <div className="hidden md:flex items-center gap-3">
-          <Link
-            to="/create"
-            className="h-9 px-5 bg-zinc-900 text-white text-[13px] font-medium rounded-full flex items-center gap-1.5 hover:bg-zinc-800 transition-all hover:-translate-y-[1px] shadow-soft"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            시작하기
-          </Link>
-        </div>
 
         {/* Mobile toggle */}
         <button
@@ -86,13 +76,6 @@ export default function Navigation() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              to="/create"
-              className="mt-2 h-11 bg-zinc-900 text-white text-[14px] font-medium rounded-xl flex items-center justify-center gap-2"
-            >
-              <Sparkles className="w-4 h-4" />
-              브리핑 만들기
-            </Link>
           </div>
         </div>
       )}
