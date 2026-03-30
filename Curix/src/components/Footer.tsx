@@ -22,7 +22,7 @@ export default function Footer() {
             <div className="flex flex-col gap-3">
               <h4 className="text-[12px] font-semibold text-zinc-400 uppercase tracking-wider">서비스</h4>
               <Link to="/create" className="text-[13px] text-zinc-500 hover:text-zinc-900 transition-colors">브리핑 만들기</Link>
-              <Link to="/use-cases" className="text-[13px] text-zinc-500 hover:text-zinc-900 transition-colors">활용 사례</Link>
+              <Link to="/use-cases" className="text-[13px] text-zinc-500 hover:text-zinc-900 transition-colors">탐색</Link>
             </div>
             <div className="flex flex-col gap-3">
               <h4 className="text-[12px] font-semibold text-zinc-400 uppercase tracking-wider">법적 고지</h4>

@@ -1,205 +1,307 @@
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, Clock, FileText, Share2, Bookmark, Sparkles, ArrowRight, Loader2 } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useParams, useNavigate, Link } from 'react-router-dom'
+import {
+  ArrowLeft, Share2, MoreHorizontal, Zap, Eye, Bookmark, Clock,
+  Mic, ThumbsUp, Sparkles
+} from 'lucide-react'
+import { useState, useMemo, useEffect } from 'react'
 import { motion } from 'motion/react'
 import ReactMarkdown from 'react-markdown'
 import { useSearchHistory } from '../hooks/useSearchHistory'
 import { suggestRelated, type RelatedSuggestion } from '../api/curix'
 
-// 링크를 새 탭에서 열기 위한 커스텀 렌더러
-const markdownComponents = {
-  a: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-indigo-600 hover:text-indigo-800 underline underline-offset-2" {...props}>
-      {children}
-    </a>
-  ),
+// 토픽 기반 그라데이션
+const TAG_GRADIENTS: Record<string, string> = {
+  'AI': 'from-indigo-900 via-indigo-800 to-violet-900',
+  '테크': 'from-blue-900 via-blue-800 to-cyan-900',
+  '스타트업': 'from-violet-900 via-purple-800 to-fuchsia-900',
+  '핀테크': 'from-slate-800 via-slate-700 to-zinc-800',
+  '금융': 'from-emerald-900 via-emerald-800 to-teal-900',
+  '투자': 'from-amber-900 via-amber-800 to-yellow-900',
+  '마케팅': 'from-orange-900 via-orange-800 to-red-900',
+  '디자인': 'from-pink-900 via-pink-800 to-rose-900',
 }
+
+function getGradient(tags: string[]): string {
+  for (const tag of tags) if (TAG_GRADIENTS[tag]) return TAG_GRADIENTS[tag]
+  return 'from-zinc-800 via-zinc-700 to-zinc-900'
+}
+
+const CATEGORY_COLOR = 'text-indigo-500'
 
 export default function BriefingDetail() {
   const { briefingId } = useParams()
   const navigate = useNavigate()
   const { history } = useSearchHistory()
   const item = history.find(h => h.id === briefingId)
+  const [activeTab, setActiveTab] = useState<'overview' | 'simple' | 'opposite'>('overview')
   const [saved, setSaved] = useState(false)
+  const [liked, setLiked] = useState(false)
   const [relatedTopics, setRelatedTopics] = useState<RelatedSuggestion[]>([])
-  const [loadingRelated, setLoadingRelated] = useState(false)
 
   useEffect(() => {
     if (item) {
-      setLoadingRelated(true)
       suggestRelated(item.query, item.letter.topic_tags)
         .then(setRelatedTopics)
-        .finally(() => setLoadingRelated(false))
+        .catch(() => {})
     }
   }, [item?.id])
 
-  if (!item) return (
-    <div className="min-h-screen flex items-center justify-center pt-16">
-      <div className="text-center px-6">
-        <div className="text-6xl font-bold text-zinc-200 mb-4">404</div>
-        <h1 className="text-xl font-semibold mb-2">브리핑을 찾을 수 없습니다</h1>
-        <p className="text-zinc-500 mb-6 text-sm">요청하신 브리핑이 존재하지 않거나 삭제되었습니다.</p>
-        <Link to="/" className="inline-flex items-center gap-1.5 text-indigo-600 font-medium text-sm hover:underline">
-          <ArrowLeft className="w-4 h-4" /> 홈으로 돌아가기
-        </Link>
+  if (!item) {
+    return (
+      <div className="min-h-screen bg-[#f5f5f5] flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-zinc-400 mb-4">브리핑을 찾을 수 없습니다</p>
+          <button onClick={() => navigate('/')} className="text-indigo-500 font-medium">홈으로 돌아가기</button>
+        </div>
       </div>
-    </div>
-  )
-
-  const { letter } = item
-  const sectionTypeLabels: Record<string, string> = {
-    insight: '심층 분석', summary: '핵심 요약', curation: '큐레이션', analysis: '분석 노트',
+    )
   }
 
+  const { letter } = item
+  const color = CATEGORY_COLOR
+  const gradient = getGradient(letter.topic_tags)
+
+  const sections = letter.sections.map(sec => ({
+    title: sec.title || '',
+    body: sec.content,
+  }))
+
   return (
-    <div className="min-h-screen bg-white">
-      {/* Sticky Header */}
-      <div className="sticky top-16 z-20 bg-white/90 backdrop-blur-sm border-b border-zinc-100">
-        <div className="max-w-3xl mx-auto px-6 h-12 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-1.5 text-[13px] text-zinc-500 hover:text-zinc-900 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> 피드
-          </Link>
-          <div className="flex items-center gap-1">
-            <button onClick={() => setSaved(!saved)}
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${saved ? 'text-indigo-600 bg-indigo-50' : 'text-zinc-400 hover:text-zinc-600 hover:bg-zinc-50'}`}>
-              <Bookmark className="w-4 h-4" fill={saved ? 'currentColor' : 'none'} />
-            </button>
-            <button className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-600 hover:bg-zinc-50 transition-colors">
+    <motion.div
+      className="min-h-screen bg-[#f5f5f5]"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
+      <div className="max-w-5xl mx-auto">
+      {/* ═══ 히어로 — 그라데이션 배경 ═══ */}
+      <div className={`relative w-full aspect-[4/3] sm:aspect-[16/9] sm:mt-16 sm:rounded-2xl sm:overflow-hidden bg-gradient-to-br ${gradient}`}>
+        {/* 장식 패턴 */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-8 right-8 w-32 h-32 rounded-full border border-white/30" />
+          <div className="absolute bottom-12 left-12 w-20 h-20 rounded-full border border-white/20" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+
+        {/* 상단 네비게이션 */}
+        <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 pt-14 sm:pt-16">
+          <button onClick={() => navigate(-1)}
+            className="w-10 h-10 rounded-full bg-black/30 backdrop-blur-md border border-white/10 flex items-center justify-center text-white">
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-2">
+            <button className="w-10 h-10 rounded-full bg-black/30 backdrop-blur-md border border-white/10 flex items-center justify-center text-white">
               <Share2 className="w-4 h-4" />
             </button>
+            <button className="w-10 h-10 rounded-full bg-black/30 backdrop-blur-md border border-white/10 flex items-center justify-center text-white">
+              <MoreHorizontal className="w-4 h-4" />
+            </button>
           </div>
+        </div>
+
+        {/* 하단 메타 */}
+        <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
+          <div className="flex items-center gap-1.5 mb-2.5">
+            <Sparkles className="w-3.5 h-3.5 text-white/80" />
+            <span className="text-[12px] text-white/70 font-medium">CURIX AI 생성</span>
+            <span className="text-[12px] text-white/40">·</span>
+            <span className="text-[12px] text-white/70 font-medium">{letter.sources_count}개 소스</span>
+          </div>
+          <h1 className="text-[22px] sm:text-[28px] font-extrabold text-white leading-[1.2] tracking-tight mb-2">
+            {letter.title}
+          </h1>
+          <p className="text-[14px] text-white/60 leading-relaxed line-clamp-2">{letter.subtitle}</p>
         </div>
       </div>
 
-      {/* Header */}
-      <div className="max-w-3xl mx-auto px-6 pt-10 pb-6">
-        <div className="flex flex-wrap gap-1.5 mb-4">
-          {letter.topic_tags.map(tag => (
-            <span key={tag} className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-[12px] font-medium text-indigo-600">{tag}</span>
+      {/* ═══ 탭 바 ═══ */}
+      <div className="sticky top-12 sm:top-14 z-20 bg-[#f5f5f5] border-b border-zinc-200/60">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-0">
+          {[
+            { key: 'overview' as const, label: '개요' },
+            { key: 'simple' as const, label: '쉬운 설명' },
+            { key: 'opposite' as const, label: '다른 시각' },
+          ].map(tab => (
+            <button key={tab.key} onClick={() => setActiveTab(tab.key)}
+              className={`px-4 py-3 text-[14px] font-medium transition-colors border-b-2 ${
+                activeTab === tab.key ? 'border-zinc-900 text-zinc-900' : 'border-transparent text-zinc-400'
+              }`}>
+              {tab.label}
+            </button>
           ))}
         </div>
-        <h1 className="text-2xl md:text-4xl font-bold text-zinc-900 tracking-tight leading-tight mb-3">{letter.title}</h1>
-        <p className="text-[15px] text-zinc-500 mb-5">{letter.subtitle}</p>
-
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4 border-t border-b border-zinc-100 text-[13px] text-zinc-500">
-          <span className="flex items-center gap-1.5 font-medium text-zinc-700">
-            <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center">
-              <Sparkles className="w-3 h-3 text-indigo-600" />
-            </div>
-            CURIX AI
-          </span>
-          <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{letter.reading_time_minutes}분 읽기</span>
-          <span className="flex items-center gap-1"><FileText className="w-3.5 h-3.5" />{letter.sources_count}개 소스</span>
-          <span className="text-zinc-400">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</span>
-        </div>
       </div>
 
-      {/* Summary */}
-      <div className="max-w-3xl mx-auto px-6 py-4">
-        <div className="rounded-2xl bg-zinc-50 border border-zinc-100 p-5 md:p-6">
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="w-4 h-4 text-indigo-500" />
-            <span className="text-[12px] font-bold text-indigo-600 uppercase tracking-wider">인트로</span>
-          </div>
-          <div className="prose prose-sm max-w-none text-[15px] text-zinc-700 leading-[1.8]">
-            <ReactMarkdown components={markdownComponents}>{letter.intro}</ReactMarkdown>
-          </div>
-        </div>
-      </div>
+      {/* ═══ 본문 콘텐츠 ═══ */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-8">
 
-      {/* Sections */}
-      <article className="max-w-3xl mx-auto px-6 pb-12">
-        {letter.sections.map((section, i) => (
-          <motion.section key={i}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="mb-12 mt-8">
-            <div className="flex items-center gap-3 mb-5">
-              <span className="text-[11px] font-bold text-indigo-600 uppercase tracking-widest">
-                {sectionTypeLabels[section.type] || section.type}
-              </span>
-              {section.title && (
-                <>
-                  <span className="w-1 h-1 rounded-full bg-zinc-300" />
-                  <span className="text-[11px] font-medium text-zinc-400">Section {i + 1}</span>
-                </>
-              )}
-              <div className="flex-1 h-px bg-zinc-100" />
+        {activeTab === 'overview' && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            {/* 불릿 포인트 요약 */}
+            <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 sm:p-6 mb-6">
+              <div className="space-y-5">
+                {sections.map((sec, i) => (
+                  <div key={i} className="flex gap-3">
+                    <div className="w-2 h-2 rounded-full bg-indigo-400 mt-2 shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      {sec.title && <p className="text-[14px] font-bold text-zinc-900 mb-1">{sec.title}</p>}
+                      <div className="text-[15px] text-zinc-800 leading-relaxed">
+                        <ReactMarkdown
+                          components={{
+                            p: ({ children }) => <p className="mb-0">{children}</p>,
+                            strong: ({ children }) => <span className={`font-bold ${color}`}>{children}</span>,
+                            a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" className={`font-semibold ${color}`}>{children}</a>,
+                          }}
+                        >
+                          {sec.body.split('\n').filter(l => l.trim()).slice(0, 3).join(' ')}
+                        </ReactMarkdown>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            {section.title && (
-              <h2 className="text-xl md:text-2xl font-bold text-zinc-900 tracking-tight mb-5 leading-snug">
-                {section.title}
-              </h2>
-            )}
-
-            <div className="prose max-w-none">
-              <ReactMarkdown components={markdownComponents}>{section.content}</ReactMarkdown>
+            {/* 인트로 */}
+            <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 sm:p-6 mb-6">
+              <p className="text-[12px] font-bold text-indigo-600 uppercase tracking-wider mb-3">인트로</p>
+              <div className="text-[15px] text-zinc-600 leading-relaxed">
+                <ReactMarkdown components={{
+                  p: ({ children }) => <p className="mb-3">{children}</p>,
+                  strong: ({ children }) => <strong className={`font-bold ${color}`}>{children}</strong>,
+                  a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" className={`font-semibold ${color} hover:underline`}>{children}</a>,
+                }}>{letter.intro}</ReactMarkdown>
+              </div>
             </div>
-          </motion.section>
-        ))}
 
-        {/* Outro */}
-        <div className="rounded-2xl bg-zinc-50 border border-zinc-100 p-5 md:p-6 mb-10">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-[12px] font-bold text-zinc-500 uppercase tracking-wider">마무리</span>
+            {/* 전체 섹션 */}
+            {sections.map((sec, i) => (
+              <div key={i} className="mb-6">
+                {sec.title && <h2 className="text-[18px] font-bold text-zinc-900 mb-3">{sec.title}</h2>}
+                <div className="prose max-w-none">
+                  <ReactMarkdown
+                    components={{
+                      h2: ({ children }) => <h2 className="text-[18px] font-bold text-zinc-900 mt-8 mb-3">{children}</h2>,
+                      h3: ({ children }) => <h3 className="text-[16px] font-bold text-zinc-900 mt-6 mb-2">{children}</h3>,
+                      p: ({ children }) => <p className="text-[15px] text-zinc-600 leading-relaxed mb-4">{children}</p>,
+                      strong: ({ children }) => <strong className={`font-bold ${color}`}>{children}</strong>,
+                      a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" className={`font-semibold ${color} hover:underline`}>{children}</a>,
+                      ul: ({ children }) => <ul className="space-y-2 mb-4">{children}</ul>,
+                      li: ({ children }) => (
+                        <li className="flex gap-2.5 text-[15px] text-zinc-600">
+                          <span className="w-1.5 h-1.5 rounded-full bg-zinc-300 mt-2.5 shrink-0" />
+                          <span>{children}</span>
+                        </li>
+                      ),
+                      blockquote: ({ children }) => (
+                        <blockquote className="border-l-3 border-indigo-400 pl-4 my-4 text-zinc-500 italic">{children}</blockquote>
+                      ),
+                    }}
+                  >
+                    {sec.body}
+                  </ReactMarkdown>
+                </div>
+              </div>
+            ))}
+
+            {/* 아웃트로 */}
+            <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 sm:p-6">
+              <p className="text-[12px] font-bold text-zinc-400 uppercase tracking-wider mb-3">마무리</p>
+              <div className="text-[15px] text-zinc-600 leading-relaxed">
+                <ReactMarkdown components={{
+                  p: ({ children }) => <p className="mb-3">{children}</p>,
+                  a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" className={`font-semibold ${color} hover:underline`}>{children}</a>,
+                }}>{letter.outro}</ReactMarkdown>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === 'simple' && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 sm:p-6">
+              <h3 className="text-[16px] font-bold text-zinc-900 mb-3">쉽게 설명하면</h3>
+              <p className="text-[15px] text-zinc-600 leading-relaxed">{letter.subtitle}</p>
+              <div className="mt-4 p-4 bg-zinc-50 rounded-xl">
+                <p className="text-[14px] text-zinc-500 leading-relaxed">
+                  {sections[0]?.body.split('\n').filter(l => l.trim())[0] || letter.subtitle}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {activeTab === 'opposite' && (
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 sm:p-6">
+              <h3 className="text-[16px] font-bold text-zinc-900 mb-3">다른 시각</h3>
+              <p className="text-[14px] text-zinc-400 mb-4">이 주제에 대한 다양한 관점을 제공합니다</p>
+              <div className="space-y-4">
+                {letter.topic_tags.slice(0, 3).map((tag, i) => (
+                  <div key={tag} className="p-4 bg-zinc-50 rounded-xl">
+                    <span className={`text-[12px] font-bold ${color} mb-1 block`}>{tag}</span>
+                    <p className="text-[14px] text-zinc-600 leading-relaxed">
+                      {sections[i]?.body.split('\n').filter(l => l.trim())[0] || '관련 분석을 준비 중입니다.'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ═══ 메타 정보 바 ═══ */}
+        <div className="flex items-center justify-between mt-6 py-4 border-t border-zinc-200/60">
+          <div className="flex items-center gap-4 text-[12px] text-zinc-400">
+            <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{letter.reading_time_minutes}분</span>
+            <span className="flex items-center gap-1"><Eye className="w-3.5 h-3.5" />{letter.sources_count}개 소스</span>
+            <span>검색어: {item.query}</span>
           </div>
-          <div className="prose prose-sm max-w-none text-[15px] text-zinc-600 leading-[1.8]">
-            <ReactMarkdown components={markdownComponents}>{letter.outro}</ReactMarkdown>
+          <div className="flex items-center gap-1">
+            <button onClick={() => setLiked(!liked)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all ${
+                liked ? 'bg-indigo-50 text-indigo-600' : 'text-zinc-400 hover:bg-zinc-100'
+              }`}>
+              <ThumbsUp className="w-3.5 h-3.5" /> 유용해요
+            </button>
+            <button onClick={() => setSaved(!saved)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all ${
+                saved ? 'bg-amber-50 text-amber-600' : 'text-zinc-400 hover:bg-zinc-100'
+              }`}>
+              <Bookmark className="w-3.5 h-3.5" /> 저장
+            </button>
           </div>
         </div>
 
-        {/* Meta */}
-        <div className="text-center py-6 border-t border-zinc-100">
-          <p className="text-[12px] text-zinc-400 mb-1">{letter.sources_count}개 소스에서 수집 · CURIX AI 생성</p>
-          <p className="text-[12px] text-zinc-300">검색어: "{item.query}"</p>
-        </div>
-      </article>
-
-      {/* Related Briefings */}
-      <div className="border-t border-zinc-100 bg-white">
-        <div className="max-w-3xl mx-auto px-6 py-12">
-          <div className="mb-6">
-            <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-1">Related</p>
-            <h3 className="text-xl font-bold text-zinc-900">관련 브리핑 추천</h3>
-          </div>
-
-          {loadingRelated ? (
-            <div className="flex items-center gap-2 text-[13px] text-zinc-400">
-              <Loader2 className="w-4 h-4 animate-spin" /> 관련 주제를 찾고 있습니다...
-            </div>
-          ) : relatedTopics.length > 0 ? (
+        {/* ═══ Related — AI 추천 ═══ */}
+        {relatedTopics.length > 0 && (
+          <div className="mt-8">
+            <h2 className="text-[20px] font-bold text-zinc-900 mb-4">Related Stories</h2>
             <div className="grid sm:grid-cols-2 gap-3">
               {relatedTopics.map((topic, i) => (
-                <motion.button key={i}
-                  initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-                  onClick={() => navigate(`/?q=${encodeURIComponent(topic.topic)}`)}
-                  className="text-left p-4 rounded-xl border border-zinc-200 hover:border-indigo-200 hover:shadow-md transition-all group">
+                <Link key={i} to={`/create?q=${encodeURIComponent(topic.topic)}`}
+                  className="bg-white rounded-2xl border border-zinc-200/80 p-4 hover:shadow-md transition-all group">
                   <div className="flex flex-wrap gap-1.5 mb-2">
                     {topic.tags.slice(0, 2).map(tag => (
                       <span key={tag} className="px-2 py-0.5 rounded-full bg-indigo-50 text-[10px] font-medium text-indigo-600">{tag}</span>
                     ))}
                   </div>
                   <h4 className="text-[14px] font-bold text-zinc-900 group-hover:text-indigo-600 transition-colors mb-1">{topic.title}</h4>
-                  <p className="text-[12px] text-zinc-500 line-clamp-1 mb-2">{topic.subtitle}</p>
-                  <span className="text-[11px] font-medium text-indigo-600 flex items-center gap-1 group-hover:gap-2 transition-all">
-                    <Sparkles className="w-3 h-3" /> 브리핑 생성하기 <ArrowRight className="w-3 h-3" />
-                  </span>
-                </motion.button>
+                  <p className="text-[12px] text-zinc-500 line-clamp-1">{topic.subtitle}</p>
+                </Link>
               ))}
             </div>
-          ) : (
-            <div className="text-center py-8">
-              <Link to="/"
-                className="inline-flex items-center gap-2 h-11 px-7 bg-zinc-900 text-white text-[14px] font-semibold rounded-full hover:bg-zinc-800 transition-all">
-                <Sparkles className="w-4 h-4" /> 새 브리핑 만들기
-              </Link>
-            </div>
-          )}
+          </div>
+        )}
+
+        {/* Share */}
+        <div className="mt-8 space-y-3 pb-24">
+          <button className="w-full py-3.5 rounded-2xl bg-zinc-100 text-zinc-600 text-[14px] font-medium flex items-center justify-center gap-2 hover:bg-zinc-200 transition-colors">
+            <Share2 className="w-4 h-4" /> Share...
+          </button>
         </div>
       </div>
-    </div>
+      </div>
+    </motion.div>
   )
 }

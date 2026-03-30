@@ -318,28 +318,73 @@ export default function CreateFlow() {
   }, [])
 
   const steps: { key: Step; label: string }[] = [
-    { key: 'input', label: '입력' },
-    { key: 'analysis', label: '분석' },
-    { key: 'generating', label: '생성' },
-    { key: 'preview', label: '미리보기' },
-    { key: 'subscribe', label: '구독' },
+    { key: 'input', label: '주제 설정' },
+    { key: 'generating', label: 'AI 분석' },
+    { key: 'preview', label: '레터 생성' },
   ]
-  const stepIndex = steps.findIndex(s => s.key === step)
+  const stepIndex = (() => {
+    if (step === 'input' || step === 'analysis') return 0
+    if (step === 'generating') return 1
+    return 2 // preview, subscribe
+  })()
 
   const handleAnalyze = (text?: string) => {
     const input = text || prompt
     if (!input.trim()) return
     setPrompt(input)
     setLoading(true)
-    setTimeout(() => {
-      const result = analyzeInput(input)
-      setAnalysis(result)
-      setSelectedTopics(result.topics)
-      setReadingTime(result.readingTime)
-      setFrequency(result.frequency)
-      setTone(result.tone)
-      setLoading(false)
-      setStep('analysis')
+
+    // 1.5초 분석 후 바로 생성 단계로 진입
+    setTimeout(async () => {
+      const analysisResult = analyzeInput(input)
+      setAnalysis(analysisResult)
+      setSelectedTopics(analysisResult.topics)
+      if (!readingTime) setReadingTime(analysisResult.readingTime)
+      if (!frequency) setFrequency(analysisResult.frequency)
+      if (!tone) setTone(analysisResult.tone)
+
+      // 바로 generating 단계로
+      setGenerateError(null)
+      setGeneratingStep(0)
+      setStep('generating')
+
+      const timers = [
+        setTimeout(() => setGeneratingStep(1), 3000),
+        setTimeout(() => setGeneratingStep(2), 10000),
+        setTimeout(() => setGeneratingStep(3), 15000),
+        setTimeout(() => setGeneratingStep(4), 50000),
+      ]
+
+      try {
+        const depthToPersona: Record<string, 'insight' | 'summary' | 'curation'> = {
+          deep: 'insight', summary: 'summary', curation: 'curation',
+        }
+        const result = await generateLetter({
+          topic: analysisResult.topics.join(', '),
+          persona: depthToPersona[analysisResult.depth || 'deep'] || 'insight',
+          tone: tone || analysisResult.tone,
+          readingTime: readingTime || analysisResult.readingTime,
+          keywords: analysisResult.topics,
+        })
+        setGeneratedLetter(result.letter)
+
+        addToHistory({
+          query: input,
+          topics: result.letter.topic_tags,
+          tone: tone || analysisResult.tone,
+          readingTime: readingTime || analysisResult.readingTime,
+          letter: result.letter,
+        })
+
+        setStep('preview')
+      } catch (err) {
+        setGenerateError(err instanceof Error ? err.message : '레터 생성에 실패했습니다. 백엔드 서버(localhost:3001)가 실행 중인지 확인해주세요.')
+        // generating 단계에 머물며 에러 표시
+      } finally {
+        timers.forEach(clearTimeout)
+        setLoading(false)
+        setGeneratingStep(0)
+      }
     }, 1500)
   }
 
@@ -404,25 +449,49 @@ export default function CreateFlow() {
   }
 
   return (
-    <div className="min-h-screen pt-16 bg-white">
-      {/* Progress Bar */}
-      <div className="sticky top-16 z-30 bg-white/90 backdrop-blur-sm border-b border-zinc-100">
-        <div className="max-w-[600px] mx-auto px-6 py-3 flex items-center justify-center gap-3">
-          {steps.map((s, i) => (
-            <div key={s.key} className="flex items-center gap-3">
-              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-semibold transition-all ${
-                i < stepIndex ? 'bg-zinc-900 text-white' :
-                i === stepIndex ? 'bg-zinc-900 text-white scale-110' :
-                'bg-zinc-100 text-zinc-400'
-              }`}>
-                {i < stepIndex ? <Check className="w-3.5 h-3.5" /> : i + 1}
-              </div>
-              {i < steps.length - 1 && <div className={`w-8 sm:w-12 h-px ${i < stepIndex ? 'bg-zinc-900' : 'bg-zinc-200'}`} />}
-            </div>
-          ))}
-        </div>
-        <div className="text-center pb-2 text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-          {steps[stepIndex]?.label}
+    <div className="min-h-screen pt-16 pb-28 sm:pb-12 bg-white">
+      <div className="max-w-5xl mx-auto">
+      {/* ── Step Indicator ── */}
+      <div className="sticky top-12 sm:top-14 z-30 bg-white/80 backdrop-blur-xl border-b border-zinc-100">
+        <div className="max-w-md mx-auto px-6 py-3">
+          <div className="flex items-center">
+            {steps.map((s, i) => {
+              const isDone = i < stepIndex
+              const isCurrent = i === stepIndex
+              return (
+                <div key={s.key} className="flex items-center flex-1 last:flex-none">
+                  {/* Step circle + label */}
+                  <div className="flex flex-col items-center gap-1">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-all duration-300 ${
+                      isDone
+                        ? 'bg-emerald-100 text-emerald-600'
+                        : isCurrent
+                          ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/25'
+                          : 'bg-zinc-100 text-zinc-400'
+                    }`}>
+                      {isDone
+                        ? <Check className="w-4 h-4" strokeWidth={3} />
+                        : i + 1
+                      }
+                    </div>
+                    <span className={`text-[11px] sm:text-[12px] whitespace-nowrap transition-colors ${
+                      isDone
+                        ? 'text-emerald-600 font-semibold'
+                        : isCurrent
+                          ? 'text-indigo-600 font-semibold'
+                          : 'text-zinc-400'
+                    }`}>{s.label}</span>
+                  </div>
+                  {/* Connector line */}
+                  {i < steps.length - 1 && (
+                    <div className={`flex-1 h-[2px] mx-2 mt-[-18px] rounded-full transition-colors duration-300 ${
+                      i < stepIndex ? 'bg-emerald-300' : 'bg-zinc-200'
+                    }`} />
+                  )}
+                </div>
+              )
+            })}
+          </div>
         </div>
       </div>
 
@@ -430,54 +499,99 @@ export default function CreateFlow() {
         {/* ═══════════ STEP 1: INPUT ═══════════ */}
         {step === 'input' && !loading && (
           <motion.div key="input" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}
-            className="max-w-[560px] mx-auto px-6 py-16 md:py-24">
-            <div className="text-center mb-10">
-              <div className="w-12 h-12 rounded-2xl bg-zinc-100 flex items-center justify-center mx-auto mb-5">
-                <Sparkles className="w-6 h-6 text-zinc-600" />
-              </div>
-              <h1 className="text-[26px] md:text-[32px] font-semibold tracking-tight mb-3">어떤 브리핑을 원하세요?</h1>
-              <p className="text-[15px] text-zinc-500 leading-relaxed">관심 주제를 자유롭게 입력하세요.<br/>AI가 맥락을 파악해 최적의 브리핑을 구성합니다.</p>
+            className="max-w-[520px] mx-auto px-5 sm:px-6 flex flex-col"
+            style={{ minHeight: 'calc(100dvh - 120px)', paddingBottom: '100px' }}>
+
+            {/* 상단 여백 + 타이틀 */}
+            <div className="pt-8 sm:pt-16 md:pt-24 mb-5 sm:mb-8">
+              <h1 className="text-[22px] sm:text-[30px] font-bold tracking-tight text-zinc-900 leading-[1.15]">
+                어떤 브리핑을<br className="sm:hidden" /> 원하세요?
+              </h1>
+              <p className="text-[13px] sm:text-[14px] text-zinc-400 mt-1.5">주제를 입력하면 AI가 맞춤 브리핑을 만듭니다</p>
             </div>
 
-            <div className="relative group mb-3">
-              <div className="relative bg-white rounded-3xl border border-zinc-200 p-1.5 transition-shadow group-focus-within:shadow-lg">
-                <div className="flex items-start gap-3 px-4 pt-3">
-                  <Search className="w-5 h-5 text-zinc-400 mt-0.5 shrink-0" />
-                  <textarea
-                    value={prompt}
-                    onChange={e => setPrompt(e.target.value)}
-                    onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAnalyze() } }}
-                    placeholder="예: 매주 AI 트렌드와 창업 이야기를 깊이 있게 받고 싶어요..."
-                    rows={3}
-                    className="flex-1 bg-transparent text-[16px] placeholder:text-zinc-400 outline-none resize-none leading-relaxed"
-                  />
-                </div>
-                <div className="flex items-center justify-end px-4 pb-3 pt-2">
-                  <button
-                    onClick={() => handleAnalyze()}
-                    disabled={!prompt.trim()}
-                    className={`h-9 px-5 rounded-xl text-[13px] font-semibold flex items-center gap-1.5 transition-all ${
-                      prompt.trim() ? 'bg-zinc-900 text-white hover:bg-zinc-800' : 'bg-zinc-100 text-zinc-400 cursor-not-allowed'
-                    }`}
-                  >
-                    분석하기 <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+            {/* 검색 입력 — 미니멀 */}
+            <div className="relative mb-3">
+              <textarea
+                value={prompt}
+                onChange={e => setPrompt(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAnalyze() } }}
+                placeholder="매주 AI 트렌드와 창업 이야기를 깊이 있게..."
+                rows={2}
+                className="w-full bg-zinc-50 rounded-xl px-4 py-3.5 text-[15px] placeholder:text-zinc-400 outline-none resize-none leading-relaxed border border-transparent focus:border-zinc-200 focus:bg-white transition-all"
+              />
             </div>
 
+            {/* 제안 칩 — 입력 없을 때 */}
             <AnimatePresence>
               {!prompt && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-wrap gap-2 mt-6">
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-wrap gap-1.5 mb-4">
                   {SUGGESTIONS.map((s, i) => (
                     <button key={i} onClick={() => setPrompt(s)}
-                      className="px-3.5 py-2 rounded-xl text-[13px] text-zinc-600 bg-white border border-zinc-200 hover:border-zinc-300 transition-all leading-snug text-left">
+                      className="px-3 py-1.5 rounded-lg text-[12px] text-zinc-500 bg-zinc-50 hover:bg-zinc-100 transition-colors leading-snug text-left">
                       {s}
                     </button>
                   ))}
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* 옵션 — 입력 있을 때 */}
+            {prompt.trim() && (
+              <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="space-y-4 mb-6">
+                {/* 읽기 시간 — 세그먼트 컨트롤 */}
+                <div>
+                  <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">분량</span>
+                  <div className="flex mt-1.5 bg-zinc-100 rounded-lg p-0.5">
+                    {READING_TIME_OPTIONS.map(o => (
+                      <button key={o} onClick={() => setReadingTime(o)}
+                        className={`flex-1 py-2 rounded-md text-[12px] sm:text-[13px] font-medium text-center transition-all ${
+                          readingTime === o
+                            ? 'bg-white text-zinc-900 shadow-sm'
+                            : 'text-zinc-500 hover:text-zinc-700'
+                        }`}>
+                        {o}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 콘텐츠 톤 — 세그먼트 컨트롤 */}
+                <div>
+                  <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">톤</span>
+                  <div className="flex mt-1.5 bg-zinc-100 rounded-lg p-0.5">
+                    {TONE_OPTIONS.map(o => {
+                      const icons: Record<string, string> = { '친근하고': '💬', '전문적이고': '📊', '간결하고': '⚡' }
+                      const firstWord = o.label.split(' ')[0]
+                      return (
+                        <button key={o.label} onClick={() => setTone(o.label)}
+                          className={`flex-1 py-2 rounded-md text-center transition-all ${
+                            tone === o.label
+                              ? 'bg-white text-zinc-900 shadow-sm'
+                              : 'text-zinc-500 hover:text-zinc-700'
+                          }`}>
+                          <span className="text-[12px] sm:text-[13px] font-medium">{icons[firstWord] || ''} {firstWord}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {/* 하단 고정 버튼 — flex-1로 밀어냄 */}
+            <div className="flex-1" />
+            {prompt.trim() && (
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="pb-24 sm:pb-12">
+                <button
+                  onClick={() => handleAnalyze()}
+                  disabled={!prompt.trim()}
+                  className="w-full h-12 rounded-xl bg-zinc-900 text-white text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-zinc-800 active:scale-[0.98] transition-all"
+                >
+                  브리핑 생성 <ArrowRight className="w-4 h-4" />
+                </button>
+              </motion.div>
+            )}
           </motion.div>
         )}
 
@@ -652,6 +766,18 @@ export default function CreateFlow() {
                 )
               })}
             </div>
+
+            {generateError && (
+              <div className="mt-6 p-4 rounded-2xl bg-red-50 border border-red-100 text-[13px] text-red-600 text-center">
+                <p className="mb-3">{generateError}</p>
+                <button
+                  onClick={() => { setStep('input'); setLoading(false); setGenerateError(null) }}
+                  className="px-4 py-2 bg-red-100 text-red-700 rounded-xl text-[13px] font-medium hover:bg-red-200 transition-colors"
+                >
+                  다시 시도하기
+                </button>
+              </div>
+            )}
           </motion.div>
         )}
 
@@ -805,6 +931,7 @@ export default function CreateFlow() {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>{/* max-w-5xl */}
     </div>
   )
 }

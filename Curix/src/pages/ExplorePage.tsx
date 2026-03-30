@@ -1,240 +1,565 @@
-import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState, useEffect, useMemo, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowRight, Clock, Sparkles, TrendingUp, BookOpen, Eye, FileText, Loader2, Users } from 'lucide-react'
-import { useSearchHistory } from '../hooks/useSearchHistory'
-import { suggestRelated, type RelatedSuggestion } from '../api/curix'
+import {
+  TrendingUp, Users, Clock, Flame, Crown, Zap, Mic,
+  UserPlus, UserCheck, ChevronRight, ArrowUpRight
+} from 'lucide-react'
+import { feedPosts, type FeedPost } from '../data/feedPosts'
+import { curixArticles, getPopularArticles, type CurixArticle } from '../data/curixContent'
+import { useSubscription } from '../hooks/useSubscription'
 
-const POPULAR_REQUESTS = [
-  { label: '매주 AI 규제 동향 심층 분석', emoji: '🤖' },
-  { label: '스타트업 펀딩·투자 위클리', emoji: '🚀' },
-  { label: '글로벌 경제 핵심 브리핑', emoji: '🌍' },
-  { label: '개발자 커리어 성장 인사이트', emoji: '💻' },
-  { label: '디지털 마케팅 전략 케이스', emoji: '📈' },
-  { label: '핀테크·크립토 시장 요약', emoji: '💰' },
+/* ────────────────────────────────────────────
+   크리에이터 프로필
+   ──────────────────────────────────────────── */
+interface Creator {
+  name: string
+  personaType: string
+  topics: string[]
+  totalSubscribers: number
+  briefingCount: number
+  posts: FeedPost[]
+  weeklyGrowth: number
+}
+
+const GROWTH_DATA: Record<string, number> = {
+  '김태영': 312, '김도현': 187, '이서진': 145, '이준호': 98,
+  '박지원': 76, '최민수': 64, '정하은': 53, '한소영': 41,
+}
+
+const AVATAR_COLORS = [
+  'bg-indigo-500', 'bg-emerald-500', 'bg-amber-500', 'bg-rose-500',
+  'bg-violet-500', 'bg-cyan-500', 'bg-pink-500', 'bg-teal-500',
 ]
 
-export default function ExplorePage() {
-  const navigate = useNavigate()
-  const { history } = useSearchHistory()
-  const [relatedTopics, setRelatedTopics] = useState<RelatedSuggestion[]>([])
-  const [loadingRelated, setLoadingRelated] = useState(false)
+function avatarColor(name: string) {
+  let h = 0
+  for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h)
+  return AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length]
+}
 
-  const fallbackTopics: RelatedSuggestion[] = [
-    { topic: 'AI 규제와 글로벌 정책 동향', title: 'AI 규제 최신 동향', subtitle: '글로벌 AI 규제 프레임워크와 각국 정책 비교 분석', tags: ['AI', '정책'] },
-    { topic: '스타트업 투자 트렌드 2026', title: '스타트업 투자 리포트', subtitle: '2026년 주목할 투자 트렌드와 유망 섹터 분석', tags: ['스타트업', '투자'] },
-    { topic: '프로덕트 디자인 트렌드', title: '디자인 트렌드 큐레이션', subtitle: '최신 UI/UX 트렌드와 디자인 시스템 동향', tags: ['디자인', 'UX'] },
-    { topic: '개발자 커리어 성장 전략', title: '개발자 커리어 인사이트', subtitle: '시니어 개발자로 성장하기 위한 핵심 전략', tags: ['커리어', '테크'] },
-  ]
+function buildCreators(): Creator[] {
+  const map = new Map<string, Creator>()
+  for (const post of feedPosts) {
+    const c = map.get(post.userName)
+    if (c) {
+      c.totalSubscribers += post.subscriberCount
+      c.briefingCount += 1
+      c.posts.push(post)
+      for (const t of post.topics) if (!c.topics.includes(t)) c.topics.push(t)
+    } else {
+      map.set(post.userName, {
+        name: post.userName, personaType: post.personaType,
+        topics: [...post.topics], totalSubscribers: post.subscriberCount,
+        briefingCount: 1, posts: [post],
+        weeklyGrowth: GROWTH_DATA[post.userName] || Math.floor(Math.random() * 80) + 20,
+      })
+    }
+  }
+  return [...map.values()].sort((a, b) => b.totalSubscribers - a.totalSubscribers)
+}
 
-  // 관련 브리핑 추천 (API 실패 시 폴백 데이터 사용)
+/* ────────────────────────────────────────────
+   FeedScreen 동일: 섹션 래퍼
+   ──────────────────────────────────────────── */
+function FeedSection({ title, subtitle, icon, iconColor, children }: {
+  title: string; subtitle: string; icon: React.ReactNode; iconColor?: string; children: React.ReactNode
+}) {
+  return (
+    <section className="mb-6 sm:mb-8 max-w-5xl mx-auto pt-6 sm:pt-8 border-t border-zinc-200/60 first:border-t-0 first:pt-0">
+      <div className="px-4 sm:px-6 flex items-start justify-between mb-3 sm:mb-4">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5">
+            <h2 className="text-[20px] sm:text-[24px] font-bold tracking-tight text-zinc-900">{title}</h2>
+            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-zinc-400" />
+          </div>
+          <p className="text-[13px] sm:text-[14px] text-zinc-400 mt-0.5 line-clamp-2">{subtitle}</p>
+        </div>
+        <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-zinc-100 flex items-center justify-center shrink-0 ml-4 ${iconColor || 'text-zinc-400'}`}>
+          {icon}
+        </div>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/* ────────────────────────────────────────────
+   FeedScreen 동일: 가로 캐러셀 + 페이지네이션 도트
+   ──────────────────────────────────────────── */
+function Carousel({ children, onIndexChange }: { children: React.ReactNode; onIndexChange?: (index: number) => void }) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const isDraggingRef = useRef(false)
+  const dragState = useRef({ startX: 0, scrollLeft: 0, isDown: false })
+  const items = Array.isArray(children) ? children : [children]
+  const count = items.length
+
   useEffect(() => {
-    setLoadingRelated(true)
-    const query = history.length > 0 ? history[0].query : 'AI 트렌드와 테크 산업'
-    const tags = history.length > 0
-      ? [...new Set(history.flatMap(h => h.letter.topic_tags))].slice(0, 5)
-      : ['AI', '테크', '스타트업', '디자인']
+    const el = scrollRef.current
+    if (!el) return
+    const onScroll = () => {
+      const cards = Array.from(el.children).filter(c => !c.getAttribute('aria-hidden'))
+      if (cards.length === 0) return
+      const cardWidth = cards[0].clientWidth
+      const gap = 12
+      const spacerWidth = el.children[0]?.getAttribute('aria-hidden') ? el.children[0].clientWidth : 0
+      const scrollPos = el.scrollLeft - spacerWidth + gap
+      const idx = Math.max(0, Math.round(scrollPos / (cardWidth + gap)))
+      const newIndex = Math.min(idx, cards.length - 1)
+      setActiveIndex(newIndex)
+      onIndexChange?.(newIndex)
+    }
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [count])
 
-    suggestRelated(query, tags)
-      .then(results => setRelatedTopics(results.length > 0 ? results : fallbackTopics))
-      .finally(() => setLoadingRelated(false))
-  }, [history.length])
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const onMouseDown = (e: MouseEvent) => {
+      dragState.current = { startX: e.pageX - el.offsetLeft, scrollLeft: el.scrollLeft, isDown: true }
+      el.style.cursor = 'grabbing'
+    }
+    const onMouseUp = () => {
+      dragState.current.isDown = false
+      el.style.cursor = 'grab'
+      setTimeout(() => { isDraggingRef.current = false }, 50)
+    }
+    const onMouseMove = (e: MouseEvent) => {
+      if (!dragState.current.isDown) return
+      e.preventDefault()
+      isDraggingRef.current = true
+      el.scrollLeft = dragState.current.scrollLeft - (e.pageX - el.offsetLeft - dragState.current.startX) * 1.5
+    }
+    const onMouseLeave = () => { dragState.current.isDown = false; el.style.cursor = 'grab' }
+    el.style.cursor = 'grab'
+    el.addEventListener('mousedown', onMouseDown)
+    el.addEventListener('mouseup', onMouseUp)
+    el.addEventListener('mousemove', onMouseMove)
+    el.addEventListener('mouseleave', onMouseLeave)
+    return () => {
+      el.removeEventListener('mousedown', onMouseDown)
+      el.removeEventListener('mouseup', onMouseUp)
+      el.removeEventListener('mousemove', onMouseMove)
+      el.removeEventListener('mouseleave', onMouseLeave)
+    }
+  }, [])
 
-  // 이력에서 고유 카테고리 추출
-  const allTags = [...new Set(history.flatMap(h => h.letter.topic_tags))]
-  const [selectedTag, setSelectedTag] = useState<string | null>(null)
-
-  const filteredHistory = selectedTag
-    ? history.filter(h => h.letter.topic_tags.includes(selectedTag))
-    : history
+  const scrollToIndex = (idx: number) => {
+    const el = scrollRef.current
+    if (!el) return
+    const cards = Array.from(el.children).filter(c => !c.getAttribute('aria-hidden'))
+    if (!cards[idx]) return
+    el.scrollTo({ left: (cards[idx] as HTMLElement).offsetLeft - 16, behavior: 'smooth' })
+  }
 
   return (
-    <div className="min-h-screen pt-16 bg-[#fafafa]">
-      {/* Hero */}
-      <div className="bg-white border-b border-zinc-100">
-        <div className="max-w-5xl mx-auto px-6 pt-14 pb-10">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center">
-              <Eye className="w-4 h-4 text-indigo-600" />
+    <div>
+      <div ref={scrollRef} className="flex gap-2.5 overflow-x-auto no-scrollbar select-none"
+        style={{ scrollSnapType: 'x mandatory' }}>
+        <div className="shrink-0 w-4 sm:w-6 -mr-3" aria-hidden="true" />
+        {children}
+        <div className="shrink-0 w-4 sm:w-6 -ml-3" aria-hidden="true" />
+      </div>
+      {count > 1 && (
+        <div className="flex justify-center gap-1.5 mt-3 sm:mt-4">
+          {Array.from({ length: count }).map((_, i) => (
+            <button key={i} onClick={() => scrollToIndex(i)}
+              className={`rounded-full transition-all ${i === activeIndex ? 'w-2 h-2 bg-zinc-800' : 'w-1.5 h-1.5 bg-zinc-300'}`} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ────────────────────────────────────────────
+   넷플릭스 TOP 10 스타일 인기 카드 (curixArticles 기반)
+   ──────────────────────────────────────────── */
+function RankParticleCard({ article, rank }: { article: CurixArticle; rank: number }) {
+  return (
+    <div className="shrink-0 flex items-end" style={{ scrollSnapAlign: 'center' }}>
+      <span
+        className="font-black italic leading-none select-none shrink-0"
+        style={{
+          fontSize: '140px',
+          marginRight: '-16px',
+          zIndex: 5,
+          color: '#ffffff',
+          letterSpacing: '-0.05em',
+          filter: 'drop-shadow(2px 4px 12px rgba(0,0,0,0.5))',
+        }}
+      >
+        {rank}
+      </span>
+
+      <Link to={`/article/${article.id}`} className="block relative">
+        <div className="particle-card cursor-pointer group relative w-[calc(100vw-120px)] sm:w-[260px] lg:w-[300px]">
+          <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden">
+            <img src={article.thumbnail} alt="" className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/5" />
+            <div className="absolute inset-0 card-tint-blue" />
+
+            {article.popularity >= 80 && (
+              <div className="absolute top-2.5 right-2.5 z-10">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-500/60 backdrop-blur-sm text-[10px] font-semibold text-white">
+                  <Flame className="w-3 h-3" /> Popular
+                </span>
+              </div>
+            )}
+
+            <div className="absolute bottom-0 right-0 p-3 sm:p-3.5 z-10 text-right" style={{ left: '40%' }}>
+              <h3 className="text-[14px] sm:text-[15px] font-extrabold text-white leading-[1.2] mb-1 tracking-tight line-clamp-2">
+                {article.title}
+              </h3>
+              <div className="flex items-center justify-end gap-1.5 text-[10px] sm:text-[11px] text-white/60">
+                <span>{article.viewCount.toLocaleString()} views</span>
+                <span className="text-white/30">·</span>
+                <span>{article.readingTime}</span>
+              </div>
             </div>
-            <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest">Explore</p>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-zinc-900 mb-3">활용 사례</h1>
-          <p className="text-base text-zinc-500 max-w-lg leading-relaxed">
-            내가 만든 브리핑과 관련된 주제를 탐색하고, 새로운 브리핑을 생성해보세요.
-          </p>
+        </div>
+      </Link>
+    </div>
+  )
+}
+
+/* ────────────────────────────────────────────
+   급상승 Particle 카드 (curixArticles 기반, orange 틴트)
+   ──────────────────────────────────────────── */
+function TrendingParticleCard({ article }: { article: CurixArticle }) {
+  const words = article.title.split(' ')
+  const headline = words.length <= 2
+    ? <>{article.title}</>
+    : <><span className="text-orange-400">{words.slice(0, 2).join(' ')}</span>{' '}{words.slice(2).join(' ')}</>
+
+  return (
+    <div className="w-[calc(100vw-56px)] sm:w-[380px] lg:w-[420px] shrink-0" style={{ scrollSnapAlign: 'center' }}>
+      <Link to={`/article/${article.id}`}>
+        <div className="particle-card cursor-pointer group relative">
+          <div className="relative w-full aspect-[4/5] sm:aspect-[3/4]">
+            <img src={article.thumbnail} alt="" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+            <div className="absolute inset-0 card-tint-amber" />
+
+            <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-500/70 backdrop-blur-sm text-[11px] font-bold text-white">
+                <Flame className="w-3 h-3" /> 급상승
+              </span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/60 backdrop-blur-sm text-[11px] font-bold text-white">
+                <ArrowUpRight className="w-3 h-3" /> +{article.viewCount > 10000 ? Math.floor(article.viewCount / 50) : Math.floor(article.viewCount / 30)}
+              </span>
+            </div>
+
+            <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5">
+              <div className="flex items-center gap-1.5 mb-2.5 sm:mb-3">
+                <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/80" />
+                <span className="text-[11px] sm:text-[12px] text-white/70 font-medium">{article.publishedAt}</span>
+                <span className="text-[11px] text-white/40">·</span>
+                <span className="text-[11px] sm:text-[12px] text-white/70 font-medium">{article.viewCount.toLocaleString()} views</span>
+              </div>
+
+              <h3 className="text-[20px] sm:text-[22px] font-extrabold text-white leading-[1.2] mb-2 sm:mb-2.5 tracking-tight">
+                {headline}
+              </h3>
+              <p className="text-[13px] sm:text-[14px] text-white/60 leading-relaxed line-clamp-2 mb-3">
+                {article.summary}
+              </p>
+
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 backdrop-blur-sm text-[11px] font-medium text-white/80 border border-white/10">
+                  <Mic className="w-3 h-3" /> {article.readingTime}
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm text-[11px] font-medium text-white/80 border border-white/10">
+                  {article.category}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Link>
+    </div>
+  )
+}
+
+/* ────────────────────────────────────────────
+   주제 필터
+   ──────────────────────────────────────────── */
+const TOPIC_TABS = ['전체', '테크', '비즈니스', '금융', '커리어', '디자인'] as const
+
+function matchTopic(topics: string[], tab: string): boolean {
+  if (tab === '전체') return true
+  const map: Record<string, string[]> = {
+    '테크': ['테크', 'AI', '개발', '규제'],
+    '비즈니스': ['스타트업', '투자', '비즈니스', '마케팅', '그로스', '브랜딩'],
+    '금융': ['핀테크', '금융', '투자', '경제', '글로벌'],
+    '커리어': ['커리어', '개발'],
+    '디자인': ['디자인', 'UX', '프로덕트'],
+  }
+  return topics.some(t => (map[tab] || []).includes(t))
+}
+
+/* ────────────────────────────────────────────
+   메인 컴포넌트
+   ──────────────────────────────────────────── */
+type Period = '이번 주' | '이번 달' | '전체'
+
+export default function ExplorePage() {
+  const [period, setPeriod] = useState<Period>('이번 주')
+  const [topicTab, setTopicTab] = useState<string>('전체')
+  const [activeRankIndex, setActiveRankIndex] = useState(0)
+  const { toggle, isSubscribed } = useSubscription()
+
+  const creators = useMemo(() => buildCreators(), [])
+
+  // 인기 TOP: curixArticles 기반 popularity 정렬
+  const rankedArticles = useMemo(() => {
+    return getPopularArticles(undefined, 10)
+  }, [])
+
+  // 급상승: 최근 발행 + viewCount 높은 순
+  const trendingArticles = useMemo(() => {
+    return [...curixArticles]
+      .sort((a, b) => new Date(b.publishedDate).getTime() - new Date(a.publishedDate).getTime())
+      .filter(a => a.viewCount > 5000)
+      .slice(0, 6)
+  }, [])
+
+  const topicCreators = useMemo(() => {
+    return topicTab === '전체' ? creators : creators.filter(c => matchTopic(c.topics, topicTab))
+  }, [topicTab, creators])
+
+  // 주제별 브리핑: curixArticles 기반
+  const topicArticles = useMemo(() => {
+    const catMap: Record<string, string> = {
+      '전체': '', '테크': '테크 & 과학', '비즈니스': '비즈니스',
+      '금융': '비즈니스', '커리어': '테크 & 과학', '디자인': '예술 & 문화',
+    }
+    const cat = catMap[topicTab]
+    if (!cat) return curixArticles.slice(0, 5)
+    return curixArticles.filter(a => a.category === cat).slice(0, 5)
+  }, [topicTab])
+
+  const subscribedCreators = creators.filter(c => isSubscribed(c.name))
+
+  return (
+    <div className="relative bg-[#f0f2f5] min-h-screen pb-24 sm:pb-12">
+
+      {/* ═══ A: Hero ═══ */}
+      <div className="pt-16 sm:pt-20 px-4 sm:px-6 max-w-5xl mx-auto">
+        <h1 className="text-[22px] sm:text-[28px] font-bold tracking-tight text-zinc-900 leading-tight mb-1">
+          지금 인기 있는 브리핑
+        </h1>
+        <p className="text-[12px] sm:text-[13px] text-zinc-400 mb-4">
+          다른 사람들은 어떤 브리핑을 구독하고 있을까요?
+        </p>
+        <div className="flex bg-zinc-200/60 rounded-lg p-0.5 w-fit mb-6">
+          {(['이번 주', '이번 달', '전체'] as Period[]).map(p => (
+            <button key={p} onClick={() => setPeriod(p)}
+              className={`px-3.5 py-1.5 rounded-md text-[12px] sm:text-[13px] font-medium transition-all ${
+                period === p ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500'
+              }`}>{p}</button>
+          ))}
         </div>
       </div>
 
-      {/* Tag Filter (이력이 있을 때만) */}
-      {allTags.length > 0 && (
-        <div className="sticky top-16 z-20 bg-white/90 backdrop-blur-sm border-b border-zinc-100">
-          <div className="max-w-5xl mx-auto px-6 py-3 flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button onClick={() => setSelectedTag(null)}
-              className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-all ${
-                !selectedTag ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:bg-zinc-100'
-              }`}>전체</button>
-            {allTags.slice(0, 10).map(tag => (
-              <button key={tag} onClick={() => setSelectedTag(tag)}
-                className={`px-3.5 py-1.5 rounded-full text-[13px] font-medium whitespace-nowrap transition-all ${
-                  selectedTag === tag ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:bg-zinc-100'
-                }`}>{tag}</button>
-            ))}
+      {/* ═══ F: 내가 구독 중 ═══ */}
+      {subscribedCreators.length > 0 && (
+        <FeedSection title="내가 구독 중" subtitle={`${subscribedCreators.length}명의 크리에이터`}
+          icon={<UserCheck className="w-5 h-5 sm:w-6 sm:h-6" />} iconColor="text-amber-400">
+          <div className="px-4 sm:px-6">
+            <div className="flex gap-4 overflow-x-auto no-scrollbar pb-2 mb-3">
+              {subscribedCreators.map(c => (
+                <div key={c.name} className="flex flex-col items-center gap-1.5 shrink-0">
+                  <div className={`w-14 h-14 rounded-full ${avatarColor(c.name)} flex items-center justify-center text-white text-[18px] font-bold ring-2 ring-amber-400 ring-offset-2 ring-offset-[#f5f5f5]`}>
+                    {c.name.charAt(0)}
+                  </div>
+                  <span className="text-[11px] text-zinc-600 font-medium">{c.name}</span>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-2">
+              {subscribedCreators.flatMap(c => c.posts.slice(0, 1)).slice(0, 3).map(post => (
+                <Link key={post.id} to={`/post/${post.id}`}
+                  className="flex items-center gap-3 p-3 bg-white rounded-xl border border-zinc-200/80 hover:shadow-sm transition-all">
+                  <div className={`w-9 h-9 rounded-full ${avatarColor(post.userName)} flex items-center justify-center text-white text-[13px] font-bold shrink-0`}>
+                    {post.userName.charAt(0)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-semibold text-zinc-900 truncate">{post.title}</p>
+                    <p className="text-[11px] text-zinc-400">{post.userName} · {post.readingTime}</p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-zinc-300 shrink-0" />
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
+        </FeedSection>
       )}
 
-      {/* 인기 요청 */}
-      <section className="max-w-5xl mx-auto px-6 pt-10 pb-4">
-        <h2 className="text-lg font-bold text-zinc-900 mb-4 flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-indigo-600" /> 인기 요청
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
-          {POPULAR_REQUESTS.map((r, i) => (
-            <button key={i}
-              onClick={() => navigate(`/create?q=${encodeURIComponent(r.label)}`)}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white border border-zinc-200 text-left hover:border-zinc-300 hover:shadow-sm transition-all group">
-              <span className="text-xl">{r.emoji}</span>
-              <span className="text-[13px] text-zinc-700 font-medium leading-snug group-hover:text-zinc-900">{r.label}</span>
-            </button>
-          ))}
+      {/* ═══ B: 인기 브리핑 TOP (배경 변경 캐러셀) ═══ */}
+      <section className="mb-6 sm:mb-8 relative overflow-hidden pt-6 sm:pt-8 border-t border-zinc-200/60">
+        {/* 배경 이미지 — 현재 카드에 따라 변경 */}
+        {rankedArticles.map((article, i) => (
+          <div
+            key={article.id}
+            className="absolute inset-0 transition-opacity duration-700"
+            style={{ opacity: activeRankIndex === i ? 1 : 0 }}
+          >
+            <img src={article.thumbnail} alt="" className="w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-black/70" />
+          </div>
+        ))}
+
+        <div className="relative z-10 max-w-5xl mx-auto">
+          <div className="px-4 sm:px-6 flex items-start justify-between mb-3 sm:mb-4">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-[20px] sm:text-[24px] font-bold tracking-tight text-white">인기 브리핑 TOP</h2>
+                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-white/40" />
+              </div>
+              <p className="text-[13px] sm:text-[14px] text-white/50 mt-0.5">{period} 기준 · 구독자 수 랭킹</p>
+            </div>
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 ml-4 text-amber-400">
+              <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6" />
+            </div>
+          </div>
+
+          <Carousel onIndexChange={setActiveRankIndex}>
+            {rankedArticles.map((article, i) => (
+              <RankParticleCard key={article.id} article={article} rank={i + 1} />
+            ))}
+          </Carousel>
+
+          <div className="h-6" />
         </div>
       </section>
 
-      {/* 다른 사용자들의 브리핑 (관련 추천을 커뮤니티처럼 표시) */}
-      {(relatedTopics.length > 0 || loadingRelated) && (() => {
-        const fakeUsers = ['민지', '서윤', '준호', '하은', '도현', '예린', '시우', '소율']
-        const fakeCounts = [342, 128, 567, 89, 231, 445, 176, 312]
-        const fakePersonas = ['인사이트형', '요약형', '큐레이션형', '인사이트형']
-        const fakeTimes = ['5분', '3분', '10분+', '5분']
-        return (
-          <section className="max-w-5xl mx-auto px-6 py-8">
-            <h2 className="text-lg font-bold text-zinc-900 mb-4 flex items-center gap-2">
-              <Users className="w-5 h-5 text-indigo-600" /> 다른 사용자들의 브리핑
-            </h2>
-            {loadingRelated ? (
-              <div className="flex items-center gap-2 text-[13px] text-zinc-400 py-8">
-                <Loader2 className="w-4 h-4 animate-spin" /> 커뮤니티 브리핑을 불러오고 있습니다...
+      {/* ═══ C: 주목할 만한 크리에이터 (캐러셀) ═══ */}
+      <FeedSection title="주목할 만한 크리에이터" subtitle={`${creators.length}명의 활발한 크리에이터`}
+        icon={<Users className="w-5 h-5 sm:w-6 sm:h-6" />} iconColor="text-emerald-400">
+        <Carousel>
+          {creators.map(creator => (
+            <div key={creator.name} className="w-[220px] sm:w-[260px] shrink-0" style={{ scrollSnapAlign: 'center' }}>
+              <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 h-full flex flex-col">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className={`w-11 h-11 rounded-full ${avatarColor(creator.name)} flex items-center justify-center text-white text-[17px] font-bold shrink-0`}>
+                    {creator.name.charAt(0)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[14px] font-bold text-zinc-900 truncate">{creator.name}</p>
+                    <span className="px-1.5 py-0.5 rounded bg-zinc-100 text-[10px] font-medium text-zinc-500">{creator.personaType}</span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1 mb-3">
+                  {creator.topics.slice(0, 3).map(t => (
+                    <span key={t} className="px-2 py-0.5 rounded-full bg-indigo-50 text-[10px] font-medium text-indigo-600">{t}</span>
+                  ))}
+                </div>
+                <div className="flex items-center gap-3 text-[11px] text-zinc-400 mb-3">
+                  <span className="flex items-center gap-1"><Users className="w-3 h-3" />{creator.totalSubscribers.toLocaleString()}</span>
+                  <span>{creator.briefingCount}개</span>
+                  <span className="text-emerald-500 font-semibold">+{creator.weeklyGrowth}/주</span>
+                </div>
+                <div className="space-y-1.5 mb-3 flex-1">
+                  {creator.posts.slice(0, 2).map(p => (
+                    <Link key={p.id} to={`/post/${p.id}`}
+                      className="block text-[12px] text-zinc-600 hover:text-indigo-600 truncate transition-colors">· {p.title}</Link>
+                  ))}
+                </div>
+                <button onClick={() => toggle(creator.name)}
+                  className={`w-full py-2 rounded-xl text-[12px] font-semibold transition-all ${
+                    isSubscribed(creator.name) ? 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200' : 'bg-zinc-900 text-white hover:bg-zinc-800 active:scale-[0.97]'
+                  }`}>
+                  {isSubscribed(creator.name)
+                    ? <span className="flex items-center justify-center gap-1"><UserCheck className="w-3.5 h-3.5" /> 구독 중</span>
+                    : <span className="flex items-center justify-center gap-1"><UserPlus className="w-3.5 h-3.5" /> 구독하기</span>}
+                </button>
               </div>
-            ) : (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {relatedTopics.map((item, i) => (
-                  <motion.div key={i} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.05 }}>
-                    <button
-                      onClick={() => navigate(`/create?q=${encodeURIComponent(item.topic)}`)}
-                      className="block w-full text-left rounded-2xl border border-zinc-200 overflow-hidden bg-white hover:shadow-lg hover:border-indigo-200 transition-all duration-300 group">
-                      <div className="p-5">
-                        <div className="flex flex-wrap gap-1.5 mb-3">
-                          {item.tags.slice(0, 2).map(tag => (
-                            <span key={tag} className="px-2 py-0.5 rounded-full bg-indigo-50 text-[11px] font-medium text-indigo-600">{tag}</span>
-                          ))}
-                          <span className="px-2 py-0.5 rounded-full bg-zinc-100 text-[11px] font-medium text-zinc-500">{fakePersonas[i % fakePersonas.length]}</span>
+            </div>
+          ))}
+        </Carousel>
+      </FeedSection>
+
+      {/* ═══ D: 급상승 브리핑 (orange 틴트 Particle 캐러셀) ═══ */}
+      <FeedSection title="급상승 브리핑" subtitle="이번 주 구독자 급증 중"
+        icon={<Flame className="w-5 h-5 sm:w-6 sm:h-6" />} iconColor="text-orange-400">
+        <Carousel>
+          {trendingArticles.map(article => (
+            <TrendingParticleCard key={article.id} article={article} />
+          ))}
+        </Carousel>
+      </FeedSection>
+
+      {/* ═══ E: 주제별 인기 크리에이터 ═══ */}
+      <FeedSection title="주제별 인기" subtitle="분야별 TOP 크리에이터 + 브리핑"
+        icon={<Crown className="w-5 h-5 sm:w-6 sm:h-6" />} iconColor="text-amber-400">
+        <div className="px-4 sm:px-6">
+          <div className="flex gap-1.5 overflow-x-auto no-scrollbar mb-5 pb-1">
+            {TOPIC_TABS.map(tab => (
+              <button key={tab} onClick={() => setTopicTab(tab)}
+                className={`px-3.5 py-1.5 rounded-full text-[12px] sm:text-[13px] font-medium whitespace-nowrap transition-all ${
+                  topicTab === tab ? 'bg-zinc-900 text-white' : 'bg-white border border-zinc-200/80 text-zinc-500'
+                }`}>{tab}</button>
+            ))}
+          </div>
+
+          {topicCreators.length > 0 ? (
+            <>
+              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-3 mb-4 sm:grid sm:grid-cols-3 sm:overflow-visible">
+                {topicCreators.slice(0, 3).map((creator, i) => (
+                  <motion.div key={creator.name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
+                    className="shrink-0 w-[240px] sm:w-auto">
+                    <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 flex items-center gap-3">
+                      <div className="relative shrink-0">
+                        <div className={`w-12 h-12 rounded-full ${avatarColor(creator.name)} flex items-center justify-center text-white text-[16px] font-bold`}>
+                          {creator.name.charAt(0)}
                         </div>
-                        <h3 className="text-[15px] font-bold text-zinc-900 mb-1.5 group-hover:text-indigo-600 transition-colors">{item.title}</h3>
-                        <p className="text-[13px] text-zinc-500 leading-relaxed line-clamp-2 mb-3">{item.subtitle}</p>
-                        <div className="flex items-center justify-between pt-2 border-t border-zinc-100">
-                          <span className="text-[11px] text-zinc-400 flex items-center gap-1">
-                            <Users className="w-3 h-3" /> {fakeCounts[i % fakeCounts.length].toLocaleString()}명 구독
-                          </span>
-                          <span className="text-[11px] text-zinc-400 flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> {fakeTimes[i % fakeTimes.length]}
-                          </span>
-                          <span className="text-[11px] text-zinc-500 font-medium">{fakeUsers[i % fakeUsers.length]} 님</span>
+                        <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 flex items-center justify-center text-[9px] font-bold text-white shadow-sm">
+                          {i + 1}
                         </div>
                       </div>
-                    </button>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[14px] font-bold text-zinc-900 truncate">{creator.name}</p>
+                        <p className="text-[11px] text-zinc-400">{creator.totalSubscribers.toLocaleString()}명 · {creator.personaType}</p>
+                        <p className="text-[11px] text-emerald-500 font-semibold mt-0.5">+{creator.weeklyGrowth} 이번 주</p>
+                      </div>
+                      <button onClick={() => toggle(creator.name)}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold shrink-0 transition-all ${
+                          isSubscribed(creator.name) ? 'bg-zinc-100 text-zinc-500' : 'bg-amber-500 text-white hover:bg-amber-600'
+                        }`}>{isSubscribed(creator.name) ? '구독 중' : '구독'}</button>
+                    </div>
                   </motion.div>
                 ))}
               </div>
-            )}
-          </section>
-        )
-      })()}
-
-      {/* 내 브리핑 이력 */}
-      <section className="max-w-5xl mx-auto px-6 py-8">
-        <h2 className="text-lg font-bold text-zinc-900 mb-4 flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-indigo-600" /> 내가 만든 브리핑
-        </h2>
-
-        {filteredHistory.length > 0 ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredHistory.map((item, i) => (
-              <motion.div key={item.id}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.04 }}>
-                <Link to={`/briefing/${item.id}`}
-                  className="flex flex-col rounded-2xl border border-zinc-200 overflow-hidden bg-white hover:shadow-lg transition-all duration-300 group">
-                  <div className="p-5 flex-1">
-                    <div className="flex flex-wrap gap-1.5 mb-3">
-                      {item.letter.topic_tags.slice(0, 3).map(tag => (
-                        <span key={tag} className="px-2 py-0.5 rounded-full bg-indigo-50 text-[11px] font-medium text-indigo-600">{tag}</span>
-                      ))}
-                    </div>
-                    <h3 className="text-[16px] font-bold text-zinc-900 mb-1.5 group-hover:text-indigo-600 transition-colors leading-snug">{item.letter.title}</h3>
-                    <p className="text-[13px] text-zinc-500 leading-relaxed line-clamp-2 mb-4">{item.letter.subtitle}</p>
-
-                    {/* 첫 번째 섹션 미리보기 */}
-                    {item.letter.sections[0] && (
-                      <div className="bg-zinc-50 rounded-xl p-3.5 mb-4 border border-zinc-100">
-                        <div className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
-                          {item.letter.sections[0].type === 'insight' ? '심층 분석' : item.letter.sections[0].type === 'summary' ? '핵심 요약' : '큐레이션'}
-                        </div>
-                        <p className="text-[13px] font-medium text-zinc-800 leading-snug mb-1">{item.letter.sections[0].title}</p>
-                        <p className="text-[12px] text-zinc-500 line-clamp-2">{item.letter.sections[0].content?.replace(/\[.*?\]\(.*?\)/g, '').slice(0, 100)}</p>
+              <div className="space-y-2">
+                {topicArticles.map((article, i) => (
+                  <motion.div key={article.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.04 }}>
+                    <Link to={`/article/${article.id}`}
+                      className="flex items-center gap-3 p-3 bg-white rounded-xl border border-zinc-200/80 hover:shadow-sm transition-all group">
+                      <span className="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center text-[11px] font-bold text-zinc-500 shrink-0">{i + 1}</span>
+                      <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                        <img src={article.thumbnail} alt="" className="w-full h-full object-cover" />
                       </div>
-                    )}
-
-                    <div className="flex items-center justify-between text-[11px] text-zinc-400 mt-auto">
-                      <div className="flex items-center gap-3">
-                        <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{item.letter.reading_time_minutes}분</span>
-                        <span className="flex items-center gap-1"><FileText className="w-3.5 h-3.5" />{item.letter.sections.length}개 섹션</span>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-[13px] font-semibold text-zinc-900 truncate group-hover:text-indigo-600 transition-colors">{article.title}</h4>
+                        <p className="text-[11px] text-zinc-400">{article.category} · {article.viewCount.toLocaleString()} views · {article.readingTime}</p>
                       </div>
-                      <span>{new Date(item.createdAt).toLocaleDateString('ko-KR')}</span>
-                    </div>
-                  </div>
-
-                  <div className="px-5 py-3 border-t border-zinc-100 flex items-center justify-between">
-                    <span className="text-[12px] text-zinc-400">검색어: "{item.query}"</span>
-                    <span className="text-[12px] font-semibold text-indigo-600 flex items-center gap-1 group-hover:gap-2 transition-all">
-                      읽기 <ArrowRight className="w-3 h-3" />
-                    </span>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-20">
-            <div className="w-14 h-14 rounded-2xl bg-zinc-100 flex items-center justify-center mx-auto mb-4">
-              <BookOpen className="w-7 h-7 text-zinc-400" />
+                      <ChevronRight className="w-3.5 h-3.5 text-zinc-300 shrink-0" />
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-10">
+              <p className="text-[14px] text-zinc-400">이 주제의 크리에이터가 아직 없어요</p>
             </div>
-            <p className="text-zinc-500 text-[15px] font-medium">아직 만든 브리핑이 없습니다.</p>
-            <p className="text-zinc-400 text-[13px] mt-1 mb-6">주제를 입력해서 첫 브리핑을 만들어보세요.</p>
-            <Link to="/create"
-              className="inline-flex items-center gap-2 h-11 px-7 bg-zinc-900 text-white text-[14px] font-semibold rounded-full hover:bg-zinc-800 transition-all">
-              <Sparkles className="w-4 h-4" /> 브리핑 만들기
-            </Link>
-          </div>
-        )}
-      </section>
-
-      {/* CTA */}
-      <section className="max-w-5xl mx-auto px-6 py-12">
-        <div className="relative overflow-hidden rounded-3xl bg-zinc-900 p-8 md:p-14 text-center">
-          <div className="absolute top-0 left-1/4 w-[400px] h-[400px] rounded-full pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)' }} />
-          <div className="relative">
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">다른 주제가 궁금하다면</h2>
-            <p className="text-[15px] text-zinc-400 mb-8 leading-relaxed">한 문장이면 나만의 맞춤 브리핑을 만들 수 있습니다.</p>
-            <Link to="/create"
-              className="inline-flex items-center gap-2 h-12 px-8 bg-white text-zinc-900 text-[15px] font-bold rounded-full hover:bg-zinc-100 transition-all">
-              <Sparkles className="w-4 h-4" /> 새 브리핑 만들기
-            </Link>
-          </div>
+          )}
         </div>
-      </section>
+      </FeedSection>
     </div>
   )
 }
